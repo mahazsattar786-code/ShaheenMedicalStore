@@ -207,6 +207,19 @@ admin CRUD, stock adjustment, prescription review, and confirms prescription fil
 
 Latest run: **67 / 67 checks passing**.
 
+### Visual regression
+
+`npm run check:build` runs as the last step of `npm run build` and fails the build if:
+
+- the compiled Tailwind bundle is missing core component classes or is suspiciously small
+  (this catches content globs that stop matching on a case-sensitive filesystem), or
+- runtime assets are absent — product packshots, the five self-hosted Poppins weights, the client bundle.
+
+`.github/workflows/capture.yml` builds, migrates, seeds, runs the smoke suite against a throwaway
+Postgres service, then renders the storefront, the add-to-cart → checkout flow, and the signed-in
+admin pages with Playwright, committing them to `docs/screenshots/`. Compare them with
+`docs/design-references/` when reviewing a design change.
+
 ---
 
 ## 7. Known limitations
