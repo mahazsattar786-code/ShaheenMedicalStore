@@ -26,12 +26,12 @@ function hash(str) {
 }
 
 const PALETTES = [
-  { accent: '#143E39', soft: '#EDF5EF', tint: '#CFE2D6', cap: '#1F5C55' },
-  { accent: '#1F5C55', soft: '#EAF3EE', tint: '#C9DFD3', cap: '#143E39' },
-  { accent: '#8A2B2E', soft: '#FBEAEA', tint: '#F0CFD0', cap: '#6E2225' },
-  { accent: '#2B4C7E', soft: '#EAF0F9', tint: '#CFDCEE', cap: '#22406B' },
-  { accent: '#6B4A1F', soft: '#F7F0E6', tint: '#E7D8C0', cap: '#573A16' },
-  { accent: '#4A3566', soft: '#F1ECF8', tint: '#DCCFEC', cap: '#3B2A52' },
+  { accent: '#0F3B36', body: '#8FBFAA', tint: '#DFEDE4', cap: '#0F3B36', label: '#FFFFFF' },
+  { accent: '#125A52', body: '#A8D2C2', tint: '#DDECE7', cap: '#125A52', label: '#FFFFFF' },
+  { accent: '#8E1F24', body: '#E8A0A2', tint: '#F7DFDF', cap: '#8E1F24', label: '#FFFFFF' },
+  { accent: '#1E3F6B', body: '#9DB8DA', tint: '#DEE7F3', cap: '#1E3F6B', label: '#FFFFFF' },
+  { accent: '#6B4512', body: '#D7BA8C', tint: '#F1E5D2', cap: '#6B4512', label: '#FFFFFF' },
+  { accent: '#43306B', body: '#B9A6D8', tint: '#E8E0F3', cap: '#43306B', label: '#FFFFFF' },
 ];
 
 /* ── generic label band drawn with shapes only ─────────────────────────── */
@@ -50,26 +50,26 @@ function silhouette(kind, pal) {
       return `
         <rect x="198" y="120" width="36" height="22" rx="5" fill="${pal.cap}"/>
         <rect x="204" y="140" width="24" height="12" fill="${pal.accent}" opacity=".55"/>
-        <path d="M176 152h80c9 0 16 7 16 16v146c0 11-9 20-20 20h-72c-11 0-20-9-20-20V168c0-9 7-16 16-16z" fill="${pal.soft}" stroke="${pal.accent}" stroke-width="2.5"/>
+        <path d="M176 152h80c9 0 16 7 16 16v146c0 11-9 20-20 20h-72c-11 0-20-9-20-20V168c0-9 7-16 16-16z" fill="${pal.body}" stroke="${pal.accent}" stroke-width="4"/>
         ${labelBand(186, 210, 60, pal, 3)}
         <rect x="186" y="278" width="60" height="6" rx="3" fill="${pal.tint}"/>`;
     case 'tube':
       return `
         <rect x="204" y="118" width="24" height="16" rx="4" fill="${pal.cap}"/>
-        <path d="M186 134h60c5 0 8 4 7 9l-19 158c-1 9-9 15-18 15h-20c-9 0-17-7-18-16l-16-157c-1-5 3-9 8-9z" fill="${pal.soft}" stroke="${pal.accent}" stroke-width="2.5"/>
+        <path d="M186 134h60c5 0 8 4 7 9l-19 158c-1 9-9 15-18 15h-20c-9 0-17-7-18-16l-16-157c-1-5 3-9 8-9z" fill="${pal.body}" stroke="${pal.accent}" stroke-width="4"/>
         ${labelBand(196, 196, 40, pal, 3)}
         <path d="M196 262h40" stroke="${pal.tint}" stroke-width="6" stroke-linecap="round"/>`;
     case 'box':
       return `
-        <path d="M148 178 216 140l68 38v124l-68 38-68-38z" fill="${pal.soft}" stroke="${pal.accent}" stroke-width="2.5"/>
-        <path d="M148 178l68 38 68-38" fill="none" stroke="${pal.accent}" stroke-opacity=".5" stroke-width="2.5"/>
-        <path d="M216 216v124" stroke="${pal.accent}" stroke-opacity=".35" stroke-width="2.5"/>
+        <path d="M148 178 216 140l68 38v124l-68 38-68-38z" fill="${pal.body}" stroke="${pal.accent}" stroke-width="4"/>
+        <path d="M148 178l68 38 68-38" fill="none" stroke="${pal.accent}" stroke-opacity=".5" stroke-width="4"/>
+        <path d="M216 216v124" stroke="${pal.accent}" stroke-opacity=".35" stroke-width="4"/>
         <rect x="180" y="230" width="46" height="40" rx="4" fill="#fff" stroke="${pal.accent}" stroke-opacity=".2"/>
         <rect x="188" y="240" width="30" height="4" rx="2" fill="${pal.accent}" opacity=".5"/>
         <rect x="188" y="250" width="20" height="4" rx="2" fill="${pal.accent}" opacity=".35"/>`;
     case 'strip':
       return `
-        <rect x="124" y="196" width="184" height="120" rx="16" fill="${pal.soft}" stroke="${pal.accent}" stroke-width="2.5"/>
+        <rect x="124" y="196" width="184" height="120" rx="16" fill="${pal.body}" stroke="${pal.accent}" stroke-width="4"/>
         <g fill="#fff" stroke="${pal.accent}" stroke-opacity=".3" stroke-width="2">
           <circle cx="180" cy="240" r="17"/><circle cx="248" cy="240" r="17"/>
           <circle cx="180" cy="288" r="17"/><circle cx="248" cy="288" r="17"/>
@@ -77,7 +77,7 @@ function silhouette(kind, pal) {
         <path d="M124 256h184" stroke="${pal.tint}" stroke-width="4" stroke-dasharray="3 14" stroke-linecap="round"/>`;
     case 'device':
       return `
-        <rect x="164" y="112" width="104" height="208" rx="20" fill="${pal.soft}" stroke="${pal.accent}" stroke-width="2.5"/>
+        <rect x="164" y="112" width="104" height="208" rx="20" fill="${pal.body}" stroke="${pal.accent}" stroke-width="4"/>
         <rect x="180" y="146" width="72" height="56" rx="7" fill="#fff" stroke="${pal.accent}" stroke-opacity=".28" stroke-width="2"/>
         <g fill="${pal.accent}">
           <rect x="192" y="166" width="8" height="18" rx="2" opacity=".75"/>
@@ -90,7 +90,7 @@ function silhouette(kind, pal) {
         <rect x="196" y="292" width="40" height="8" rx="4" fill="${pal.tint}"/>`;
     case 'softgel':
       return `
-        <g stroke="${pal.accent}" stroke-width="2.2" fill="${pal.soft}">
+        <g stroke="${pal.accent}" stroke-width="3.5" fill="${pal.body}">
           <ellipse cx="178" cy="232" rx="33" ry="18"/>
           <ellipse cx="254" cy="232" rx="33" ry="18"/>
           <ellipse cx="178" cy="290" rx="33" ry="18"/>
@@ -106,35 +106,35 @@ function silhouette(kind, pal) {
       return `
         <rect x="170" y="128" width="92" height="26" rx="9" fill="${pal.cap}"/>
         <rect x="176" y="150" width="80" height="8" fill="${pal.accent}" opacity=".4"/>
-        <path d="M166 156h100c7 0 12 6 12 13v118c0 12-10 22-22 22h-80c-12 0-22-10-22-22V169c0-7 5-13 12-13z" fill="${pal.soft}" stroke="${pal.accent}" stroke-width="2.5"/>
+        <path d="M166 156h100c7 0 12 6 12 13v118c0 12-10 22-22 22h-80c-12 0-22-10-22-22V169c0-7 5-13 12-13z" fill="${pal.body}" stroke="${pal.accent}" stroke-width="4"/>
         ${labelBand(176, 194, 80, pal, 3)}
         <rect x="176" y="252" width="80" height="6" rx="3" fill="${pal.tint}"/>`;
     case 'mask':
       return `
-        <path d="M120 190c34-18 62-26 96-26s62 8 96 26c6 3 8 10 5 16-6 13-14 24-24 33-12 10-26 15-42 15h-70c-16 0-30-5-42-15-10-9-18-20-24-33-3-6-1-13 5-16z" fill="${pal.soft}" stroke="${pal.accent}" stroke-width="2.5"/>
-        <g stroke="${pal.accent}" stroke-opacity=".28" stroke-width="2.5">
+        <path d="M120 190c34-18 62-26 96-26s62 8 96 26c6 3 8 10 5 16-6 13-14 24-24 33-12 10-26 15-42 15h-70c-16 0-30-5-42-15-10-9-18-20-24-33-3-6-1-13 5-16z" fill="${pal.body}" stroke="${pal.accent}" stroke-width="4"/>
+        <g stroke="${pal.accent}" stroke-opacity=".28" stroke-width="4">
           <path d="M132 212h168M140 236h152M152 258h128"/>
         </g>
         <path d="M120 190c-8 4-14 12-16 22M312 190c8 4 14 12 16 22" fill="none" stroke="${pal.accent}" stroke-width="3" stroke-linecap="round"/>`;
     case 'cotton':
       return `
-        <rect x="150" y="176" width="132" height="120" rx="26" fill="${pal.soft}" stroke="${pal.accent}" stroke-width="2.5"/>
-        <g fill="none" stroke="${pal.accent}" stroke-opacity=".22" stroke-width="2.5">
+        <rect x="150" y="176" width="132" height="120" rx="26" fill="${pal.body}" stroke="${pal.accent}" stroke-width="4"/>
+        <g fill="none" stroke="${pal.accent}" stroke-opacity=".22" stroke-width="4">
           <path d="M170 200c26 14 26 56 0 72M262 200c-26 14-26 56 0 72M216 188v96"/>
         </g>
-        <path d="M216 150c18 12 30 26 30 42h-60c0-16 12-30 30-42z" fill="${pal.tint}" stroke="${pal.accent}" stroke-width="2.5"/>`;
+        <path d="M216 150c18 12 30 26 30 42h-60c0-16 12-30 30-42z" fill="${pal.tint}" stroke="${pal.accent}" stroke-width="4"/>`;
     case 'sanitizer':
       return `
         <rect x="196" y="104" width="40" height="14" rx="4" fill="${pal.cap}"/>
-        <path d="M186 126h60c8 0 14 6 14 14v160c0 12-10 22-22 22h-44c-12 0-22-10-22-22V140c0-8 6-14 14-14z" fill="${pal.soft}" stroke="${pal.accent}" stroke-width="2.5"/>
+        <path d="M186 126h60c8 0 14 6 14 14v160c0 12-10 22-22 22h-44c-12 0-22-10-22-22V140c0-8 6-14 14-14z" fill="${pal.body}" stroke="${pal.accent}" stroke-width="4"/>
         <path d="M196 152h40" stroke="${pal.accent}" stroke-width="8" stroke-linecap="round" opacity=".35"/>
         ${labelBand(184, 186, 64, pal, 3)}
-        <g fill="none" stroke="${pal.accent}" stroke-opacity=".45" stroke-width="2.5">
+        <g fill="none" stroke="${pal.accent}" stroke-opacity=".45" stroke-width="4">
           <circle cx="216" cy="286" r="9"/><path d="M216 268v8M216 296v8"/>
         </g>`;
     default:
       return `
-        <rect x="160" y="180" width="112" height="168" rx="18" fill="${pal.soft}" stroke="${pal.accent}" stroke-width="2.5"/>
+        <rect x="160" y="180" width="112" height="168" rx="18" fill="${pal.body}" stroke="${pal.accent}" stroke-width="4"/>
         ${labelBand(174, 214, 84, pal, 3)}`;
   }
 }
