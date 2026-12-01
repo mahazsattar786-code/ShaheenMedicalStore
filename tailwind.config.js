@@ -1,6 +1,13 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./src/views/**/*.ejs', './src/client/**/*.ts', './src/shared/**/*.ts'],
+  // NOTE: `dist/**/*.js` must be included because the compiled server code
+  // builds class strings for status pills etc. at render time.
+  content: [
+    './src/views/**/*.ejs',
+    './src/server/views/**/*.ejs',
+    './src/client/**/*.ts',
+    './dist/**/*.js',
+  ],
   theme: {
     extend: {
       colors: {

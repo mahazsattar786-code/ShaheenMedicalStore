@@ -8,7 +8,8 @@
     "node": ">=18"
   },
   "scripts": {
-    "build": "npm run build:css && npm run build:client && npm run build:server && npm run copy:assets",
+    "build": "npm run build:client && npm run build:server && npm run build:css && npm run copy:assets && npm run check:build",
+    "check:build": "node scripts/check-build.mjs",
     "build:css": "tailwindcss -i src/styles/tailwind.css -o public/assets/css/app.css --minify",
     "build:client": "tsc -p tsconfig.client.json",
     "build:server": "tsc -p tsconfig.server.json",
