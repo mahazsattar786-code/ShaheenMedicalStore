@@ -1,0 +1,62 @@
+<section class="bg-off-white">
+  <div class="shell grid min-h-[calc(100vh-260px)] grid-cols-1 items-center gap-10 py-12 lg:grid-cols-2 lg:gap-16">
+    <div class="hidden lg:block">
+      <p class="eyebrow">Create your account</p>
+      <h1 class="h2-section mt-4 max-w-[420px] text-balance">A simpler way to manage everyday care.</h1>
+      <p class="mt-4 max-w-[420px] text-[14.5px] leading-relaxed text-muted">
+        Order essentials, keep your prescriptions together and see exactly where your delivery is.
+      </p>
+      <div class="mt-7 rounded-card border border-line bg-white p-4">
+        <p class="label-col">Store hours</p>
+        <p class="mt-1.5 text-[13.5px] text-ink-soft"><%= store.hours %> · Open all week</p>
+        <p class="mt-1 text-[13px] text-muted">Call <%= store.phone %> if you prefer to order by phone.</p>
+      </div>
+    </div>
+
+    <div class="card mx-auto w-full max-w-[440px] p-6 sm:p-8">
+      <h2 class="text-[22px] font-semibold tracking-[-0.02em] text-ink">Create an account</h2>
+      <p class="mt-1 text-[13px] text-muted">It takes less than a minute.</p>
+
+      <% if (error) { %>
+        <div class="mt-4 flex items-start gap-2.5 rounded-btn border border-[#F5C9CA] bg-[#FDF2F2] px-3.5 py-2.5">
+          <span class="mt-0.5 text-brand"><%- icon('alert-circle','h-3.5 w-3.5') %></span>
+          <p class="text-[12.5px] text-ink"><%= error %></p>
+        </div>
+      <% } %>
+
+      <form method="post" action="/register" class="mt-5 space-y-4">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="next" value="<%= next %>" />
+        <div>
+          <label for="fullName" class="field-label">Full name</label>
+          <input id="fullName" name="fullName" required minlength="2" maxlength="120" class="field" autocomplete="name" value="<%= values.fullName || '' %>" />
+        </div>
+        <div>
+          <label for="email" class="field-label">Email address</label>
+          <input id="email" name="email" type="email" required class="field" autocomplete="email" value="<%= values.email || '' %>" />
+        </div>
+        <div>
+          <label for="phone" class="field-label">Phone <span class="text-muted">(optional)</span></label>
+          <input id="phone" name="phone" class="field" inputmode="tel" autocomplete="tel" placeholder="03001234567" value="<%= values.phone || '' %>" />
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="password" class="field-label">Password</label>
+            <input id="password" name="password" type="password" required minlength="8" class="field" autocomplete="new-password" />
+            <p class="field-hint">8+ characters, with a letter and a number.</p>
+          </div>
+          <div>
+            <label for="confirmPassword" class="field-label">Confirm</label>
+            <input id="confirmPassword" name="confirmPassword" type="password" required minlength="8" class="field" autocomplete="new-password" />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary btn-block h-[44px]">Create account</button>
+      </form>
+
+      <p class="mt-4 text-center text-[12.5px] text-muted">
+        Already have an account?
+        <a href="/login<%= next ? `?next=${encodeURIComponent(next)}` : '' %>" class="font-semibold text-brand hover:text-brand-strong">Sign in</a>
+      </p>
+    </div>
+  </div>
+</section>

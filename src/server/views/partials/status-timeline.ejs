@@ -1,0 +1,38 @@
+<%
+  // Vertical order-progress timeline shared by customer + admin views.
+  const progress = ['pending','confirmed','processing','ready_for_dispatch','shipped','delivered'];
+  const currentIdx = progress.indexOf(order.status);
+  const cancelled = order.status === 'cancelled';
+  const inReview = order.status === 'prescription_review';
+%>
+<ol class="relative space-y-0">
+  <% progress.forEach(function (step, i) { %>
+    <%
+      const done = !cancelled && !inReview && i <= currentIdx;
+      const active = !cancelled && !inReview && i === currentIdx;
+    %>
+    <li class="flex gap-3 pb-4 last:pb-0">
+      <div class="flex flex-col items-center">
+        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border <%= done ? 'border-ink bg-ink text-white' : 'border-line bg-white text-line' %>">
+          <%- icon(done ? 'check' : 'circle', 'h-3 w-3') %>
+        </span>
+        <% if (i < progress.length - 1) { %>
+          <span class="mt-1 h-full w-px flex-1 <%= done && i < currentIdx ? 'bg-ink' : 'bg-line' %>"></span>
+        <% } %>
+      </div>
+      <div class="pb-1">
+        <p class="text-[12.5px] font-medium <%= active ? 'text-ink' : done ? 'text-ink-soft' : 'text-muted' %>"><%= ORDER_STATUS_LABELS[step] %></p>
+      </div>
+    </li>
+  <% }); %>
+  <% if (inReview) { %>
+    <li class="flex items-center gap-2 rounded-btn bg-[#FDF8EC] px-3 py-2 text-[12px] text-warn">
+      <%- icon('clipboard-list','h-3.5 w-3.5') %> Awaiting prescription review
+    </li>
+  <% } %>
+  <% if (cancelled) { %>
+    <li class="flex items-center gap-2 rounded-btn bg-[#FDF2F2] px-3 py-2 text-[12px] text-brand">
+      <%- icon('x-circle','h-3.5 w-3.5') %> This order was cancelled
+    </li>
+  <% } %>
+</ol>

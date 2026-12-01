@@ -1,0 +1,96 @@
+<section class="bg-white">
+  <div class="shell py-10 md:py-14">
+    <p class="eyebrow">We’re here to help</p>
+    <h1 class="mt-3 text-[34px] font-medium leading-[1.12] tracking-[-0.028em] text-ink sm:text-[42px]">Visit us or get in touch</h1>
+    <p class="mt-3 max-w-[560px] text-[14.5px] leading-relaxed text-muted">
+      Have a product question? Contact the store before making a trip — we will check the shelf for you.
+    </p>
+
+    <div class="mt-9 grid grid-cols-1 gap-8 sm:grid-cols-3 md:gap-10">
+      <div>
+        <p class="label-col">Store address</p>
+        <p class="mt-2.5 text-[14px] leading-[1.75] text-ink-soft">[<%= store.address %>]<br />[Shinkiari, Mansehra]</p>
+      </div>
+      <div>
+        <p class="label-col">Contact details</p>
+        <p class="mt-2.5 text-[14px] leading-[1.75] text-ink-soft">
+          <a href="tel:<%= store.phone %>" class="hover:text-brand">[<%= store.phone %>]</a><br />
+          <a href="tel:<%= store.phoneAlt %>" class="hover:text-brand">[<%= store.phoneAlt %>]</a><br />
+          <a href="mailto:<%= store.email %>" class="hover:text-brand"><%= store.email %></a>
+        </p>
+      </div>
+      <div>
+        <p class="label-col">Opening hours</p>
+        <p class="mt-2.5 text-[14px] leading-[1.75] text-ink-soft">[<%= store.hours %>]<br />[Open All over the Week]</p>
+      </div>
+    </div>
+
+    <div class="mt-8 flex flex-wrap gap-2.5">
+      <a href="<%= config.whatsappLink %>" target="_blank" rel="noopener noreferrer" class="btn-primary h-[42px]"><%- icon('message-circle','h-4 w-4') %> WhatsApp support</a>
+      <a href="tel:<%= store.phone %>" class="btn-outline h-[42px]"><%- icon('phone','h-4 w-4') %> Call <%= store.phone %></a>
+      <a href="/track-order" class="btn-ghost h-[42px]">Track an order</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="bg-white">
+  <div class="shell grid grid-cols-1 gap-10 py-10 md:py-12 lg:grid-cols-[1fr_420px] lg:gap-16">
+    <div>
+      <p class="eyebrow">Send a message</p>
+      <h2 class="mt-3 text-[26px] font-medium tracking-[-0.02em] text-ink sm:text-[30px]">Ask us about a product</h2>
+      <p class="mt-2 max-w-[460px] text-[13.5px] leading-relaxed text-muted">
+        Tell us what you are looking for and we will confirm availability and the current price. For anything urgent,
+        please call the store directly.
+      </p>
+
+      <form method="post" action="/contact" class="mt-5 max-w-[520px] space-y-4">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="name" class="field-label">Your name</label>
+            <input id="name" name="name" required minlength="2" maxlength="120" class="field" />
+          </div>
+          <div>
+            <label for="phone" class="field-label">Phone number</label>
+            <input id="phone" name="phone" required class="field" inputmode="tel" placeholder="03001234567" />
+          </div>
+        </div>
+        <div>
+          <label for="message" class="field-label">Message</label>
+          <textarea id="message" name="message" required rows="4" maxlength="1000" class="field resize-none" placeholder="e.g. Do you have Panadol Extra in stock today?"></textarea>
+        </div>
+        <button type="submit" class="btn-primary h-[44px]">Send message</button>
+        <p class="text-[11.5px] text-muted">This is not an emergency service. For urgent medical help, contact a hospital or emergency service.</p>
+      </form>
+    </div>
+
+    <aside class="space-y-4">
+      <div class="card p-5">
+        <p class="eyebrow-sm">Helpful to know</p>
+        <ul class="mt-3 space-y-2.5 text-[12.5px] leading-relaxed text-ink-soft">
+          <li class="flex gap-2"><%- icon('clock','h-3.5 w-3.5 shrink-0 text-green-label mt-0.5') %> Opening hours: <%= store.hours %>, every day of the week.</li>
+          <li class="flex gap-2"><%- icon('truck','h-3.5 w-3.5 shrink-0 text-green-label mt-0.5') %> Local delivery in Shinkiari — free over <%= formatPKR(store.freeDeliveryThreshold) %>.</li>
+          <li class="flex gap-2"><%- icon('clipboard-list','h-3.5 w-3.5 shrink-0 text-green-label mt-0.5') %> Prescription-only medicines need a valid prescription.</li>
+          <li class="flex gap-2"><%- icon('shield-check','h-3.5 w-3.5 shrink-0 text-green-label mt-0.5') %> We only sell genuine stock from registered distributors.</li>
+        </ul>
+      </div>
+
+      <div class="card-flat bg-mint p-5">
+        <p class="text-[13px] font-semibold text-ink">Looking for a health essential?</p>
+        <p class="mt-1.5 text-[12.5px] leading-relaxed text-muted">Call before you visit and we will check availability for you.</p>
+        <a href="tel:<%= store.phone %>" class="mt-3 inline-block text-[15px] font-semibold text-brand hover:text-brand-strong">[<%= store.phone %>]</a>
+      </div>
+
+      <div class="card-flat p-5">
+        <p class="label-col">Categories we stock</p>
+        <div class="mt-2.5 flex flex-wrap gap-1.5">
+          <% categories.forEach(function (c) { %>
+            <a href="/category/<%= c.slug %>" class="chip !py-1 text-[11.5px]"><%= c.name %></a>
+          <% }); %>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>

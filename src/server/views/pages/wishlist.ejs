@@ -1,0 +1,20 @@
+<section class="bg-white">
+  <div class="shell py-8 md:py-10">
+    <p class="eyebrow">Saved for later</p>
+    <h1 class="mt-2 text-[26px] font-semibold tracking-[-0.025em] text-ink sm:text-[30px]">Your wishlist</h1>
+    <p class="mt-1.5 text-[13px] text-muted">Products you saved. Prices and stock are always live from the store.</p>
+
+    <% if (items.length === 0) { %>
+      <div class="mt-6 rounded-card border border-dashed border-line bg-off-white/60 px-6 py-14 text-center">
+        <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-muted"><%- icon('heart','h-5 w-5') %></span>
+        <h2 class="mt-4 text-[16px] font-semibold text-ink">Nothing saved yet</h2>
+        <p class="mt-1.5 text-[13px] text-muted">Tap the heart on any product to keep it here for later.</p>
+        <a href="/products" class="btn-primary mt-5">Browse products</a>
+      </div>
+    <% } else { %>
+      <div class="mt-5 grid gap-3 md:grid-cols-2 md:gap-x-4">
+        <% items.forEach(function (p) { %><%- include('../partials/product-row', { p: p }) %><% }); %>
+      </div>
+    <% } %>
+  </div>
+</section>

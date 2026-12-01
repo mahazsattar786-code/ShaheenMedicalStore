@@ -1,0 +1,84 @@
+<section class="bg-mint">
+  <div class="shell py-12 md:py-16">
+    <p class="eyebrow">A little about us</p>
+    <h1 class="h1-hero mt-4 max-w-[760px] text-balance">Your local stop for everyday care.</h1>
+    <p class="body-lead mt-5 max-w-[620px]">
+      <%= storeName %> is a neighbourhood medical store in Shinkiari, Mansehra — stocked with everyday medicines,
+      personal care and health essentials for the families around us.
+    </p>
+  </div>
+</section>
+
+<section class="bg-off-white">
+  <div class="shell grid grid-cols-1 gap-8 py-12 md:grid-cols-[0.9fr_1.1fr] md:gap-14 md:py-14">
+    <div>
+      <h2 class="h2-section max-w-[360px] text-balance">A store you can walk into and ask questions.</h2>
+    </div>
+    <div class="space-y-5 text-[14.5px] leading-[1.8] text-muted">
+      <p>
+        We started as a small counter serving the immediate neighbourhood. Today we stock imported items alongside
+        everyday local brands, keep reasonable prices on the essentials families buy most, and deliver locally in
+        Shinkiari so you do not have to make a second trip.
+      </p>
+      <p>
+        Our staff will happily check whether a specific product is on the shelf before you travel to us — a phone call
+        or a WhatsApp message is usually the fastest way.
+      </p>
+      <div class="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
+        <% [['shield-check','Genuine stock','Sourced through registered distributors.'],['banknote','Reasonable prices','Everyday essentials kept affordable.'],['truck','Local delivery','Delivery within Shinkiari, same day where possible.'],['circle-user','Friendly staff','Ask before you buy — no pressure.']].forEach(function (item) { %>
+          <div class="rounded-card border border-line bg-white p-4">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-mint text-ink"><%- icon(item[0],'h-4 w-4') %></span>
+            <p class="mt-2.5 text-[13.5px] font-semibold text-ink"><%= item[1] %></p>
+            <p class="mt-0.5 text-[12.5px] leading-relaxed text-muted"><%= item[2] %></p>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bg-white">
+  <div class="shell py-12 md:py-14">
+    <p class="eyebrow">What we stock</p>
+    <h2 class="mt-3 text-[30px] font-medium leading-[1.14] tracking-[-0.025em] text-ink sm:text-[38px]">Categories on the shelf</h2>
+    <div class="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <% categories.forEach(function (c) { %>
+        <a href="/category/<%= c.slug %>" class="card-flat group p-4 transition-all hover:border-ink/25 hover:shadow-card">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-mint text-ink"><%- icon(c.icon,'h-4 w-4') %></span>
+          <p class="mt-3 text-[14px] font-semibold text-ink group-hover:text-brand"><%= c.name %></p>
+          <p class="mt-1 text-[12px] leading-relaxed text-muted"><%= c.description %></p>
+          <p class="mt-2 text-[11.5px] font-medium text-green-label"><%= c.productCount %> products</p>
+        </a>
+      <% }); %>
+    </div>
+  </div>
+</section>
+
+<section class="border-t border-line bg-white">
+  <div class="shell py-12 md:py-14">
+    <p class="eyebrow">We’re here to help</p>
+    <h2 class="mt-3 text-[30px] font-medium leading-[1.14] tracking-[-0.025em] text-ink sm:text-[38px]">Visit us or get in touch</h2>
+    <p class="mt-2.5 text-[14.5px] text-muted">Have a product question? Contact the store before making a trip.</p>
+    <div class="mt-9 grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 md:gap-10">
+      <div>
+        <p class="label-col">Store address</p>
+        <p class="mt-2.5 text-[14px] leading-[1.75] text-ink-soft">[<%= store.address %>]<br />[Shinkiari, Mansehra]</p>
+      </div>
+      <div>
+        <p class="label-col">Contact details</p>
+        <p class="mt-2.5 text-[14px] leading-[1.75] text-ink-soft">
+          <a href="tel:<%= store.phone %>" class="hover:text-brand">[<%= store.phone %>]</a><br />
+          <a href="tel:<%= store.phoneAlt %>" class="hover:text-brand">[<%= store.phoneAlt %>]</a>
+        </p>
+      </div>
+      <div>
+        <p class="label-col">Opening hours</p>
+        <p class="mt-2.5 text-[14px] leading-[1.75] text-ink-soft">[<%= store.hours %>]<br />[Open All over the Week]</p>
+      </div>
+    </div>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="/products" class="btn-primary h-[42px]">Browse products</a>
+      <a href="<%= config.whatsappLink %>" target="_blank" rel="noopener noreferrer" class="btn-outline h-[42px]">WhatsApp the store</a>
+    </div>
+  </div>
+</section>

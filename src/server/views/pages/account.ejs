@@ -1,0 +1,127 @@
+<section class="bg-white">
+  <div class="shell grid grid-cols-1 gap-8 py-8 md:py-10 lg:grid-cols-[240px_1fr] lg:gap-10">
+    <!-- Side nav -->
+    <aside class="lg:sticky lg:top-[92px] lg:self-start">
+      <div class="card-flat p-4">
+        <div class="flex items-center gap-2.5 border-b border-line pb-3.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-mint text-[13px] font-semibold text-ink"><%= user.fullName.slice(0,1).toUpperCase() %></span>
+          <div class="min-w-0">
+            <p class="truncate text-[13.5px] font-semibold text-ink"><%= user.fullName %></p>
+            <p class="truncate text-[11px] text-muted"><%= user.email %></p>
+          </div>
+        </div>
+        <nav class="mt-2 space-y-0.5">
+          <% [['/account','Orders & tracking','package'],['/wishlist','Wishlist','heart'],['/account/notifications','Notifications','message-circle'],['/account/profile','Profile & password','user']].forEach(function (item) { %>
+            <a href="<%= item[0] %>" class="flex items-center gap-2.5 rounded-btn px-2.5 py-2 text-[12.5px] font-medium <%= currentPath === item[0] ? 'bg-ink text-white' : 'text-ink-soft hover:bg-off-white' %>">
+              <%- icon(item[2],'h-3.5 w-3.5') %> <%= item[1] %>
+            </a>
+          <% }); %>
+          <% if (isAdmin) { %>
+            <a href="/admin" class="flex items-center gap-2.5 rounded-btn px-2.5 py-2 text-[12.5px] font-medium text-brand hover:bg-[#FDF2F2]">
+              <%- icon('layout-dashboard','h-3.5 w-3.5') %> Admin dashboard
+            </a>
+          <% } %>
+        </nav>
+        <form method="post" action="/logout" class="mt-2 border-t border-line pt-2">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <button type="submit" class="flex w-full items-center gap-2.5 rounded-btn px-2.5 py-2 text-[12.5px] font-medium text-muted hover:bg-off-white hover:text-ink">
+            <%- icon('log-out','h-3.5 w-3.5') %> Sign out
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="min-w-0">
+      <% if (activeTab === 'orders') { %>
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p class="eyebrow">My account</p>
+            <h1 class="mt-2 text-[26px] font-semibold tracking-[-0.025em] text-ink sm:text-[30px]">Your orders</h1>
+          </div>
+          <a href="/track-order" class="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-brand hover:text-brand-strong"><%- icon('search','h-4 w-4') %> Track without signing in</a>
+        </div>
+
+        <% if (orders.length === 0) { %>
+          <div class="mt-6 rounded-card border border-dashed border-line bg-off-white/60 px-6 py-14 text-center">
+            <h2 class="text-[16px] font-semibold text-ink">No orders yet</h2>
+            <p class="mt-1.5 text-[13px] text-muted">When you place an order it will appear here with live status.</p>
+            <a href="/products" class="btn-primary mt-5">Start shopping</a>
+          </div>
+        <% } else { %>
+          <div class="mt-5 space-y-2.5">
+            <% orders.forEach(function (o) { %>
+              <a href="/account/orders/<%= o.order_number %>" class="flex flex-col gap-3 rounded-card border border-line bg-white px-5 py-4 transition-all hover:border-ink/25 hover:shadow-card sm:flex-row sm:items-center sm:justify-between">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <p class="text-[14px] font-semibold text-ink"><%= o.order_number %></p>
+                    <% if (o.status === 'delivered') { %><span class="pill pill-ok">Delivered</span>
+                    <% } else if (o.status === 'cancelled') { %><span class="pill pill-out">Cancelled</span>
+                    <% } else if (o.status === 'prescription_review') { %><span class="pill pill-warn">Prescription review</span>
+                    <% } else { %><span class="pill pill-neutral"><%= ORDER_STATUS_LABELS[o.status] %></span><% } %>
+                  </div>
+                  <p class="mt-1 text-[12px] text-muted"><%= formatDateTime(o.placed_at) %> · <%= o.item_count %> item<%= o.item_count === 1 ? '' : 's' %> · <%= o.payment_method === 'cod' ? 'Cash on delivery' : o.payment_method %></p>
+                </div>
+                <div class="flex items-center justify-between gap-4 sm:justify-end">
+                  <p class="text-[15px] font-bold text-brand"><%= formatPKR(o.total) %></p>
+                  <span class="text-muted"><%- icon('chevron-right','h-4 w-4') %></span>
+                </div>
+              </a>
+            <% }); %>
+          </div>
+        <% } %>
+      <% } %>
+
+      <% if (activeTab === 'profile') { %>
+        <p class="eyebrow">My account</p>
+        <h1 class="mt-2 text-[26px] font-semibold tracking-[-0.025em] text-ink sm:text-[30px]">Profile & password</h1>
+
+        <div class="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <section class="card-flat p-5">
+            <h2 class="text-[14px] font-semibold text-ink">Your details</h2>
+            <form method="post" action="/account/profile" class="mt-4 space-y-4">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <div>
+                <label for="fullName" class="field-label">Full name</label>
+                <input id="fullName" name="fullName" required minlength="2" maxlength="120" class="field" value="<%= profile ? profile.full_name : '' %>" />
+              </div>
+              <div>
+                <label for="phone" class="field-label">Phone</label>
+                <input id="phone" name="phone" class="field" value="<%= profile && profile.phone ? profile.phone : '' %>" placeholder="03001234567" />
+              </div>
+              <div>
+                <p class="field-label">Email</p>
+                <p class="rounded-btn bg-off-white px-3.5 py-2.5 text-[13px] text-muted"><%= profile ? profile.email : '' %></p>
+                <p class="field-hint">Contact the store if you need to change your email address.</p>
+              </div>
+              <button type="submit" class="btn-primary !py-2.5">Save changes</button>
+            </form>
+          </section>
+
+          <section class="card-flat p-5">
+            <h2 class="text-[14px] font-semibold text-ink">Change password</h2>
+            <form method="post" action="/account/password" class="mt-4 space-y-4">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+              <div>
+                <label for="currentPassword" class="field-label">Current password</label>
+                <input id="currentPassword" name="currentPassword" type="password" required class="field" autocomplete="current-password" />
+              </div>
+              <div>
+                <label for="newPassword" class="field-label">New password</label>
+                <input id="newPassword" name="newPassword" type="password" required minlength="8" class="field" autocomplete="new-password" />
+              </div>
+              <div>
+                <label for="confirmPassword" class="field-label">Confirm new password</label>
+                <input id="confirmPassword" name="confirmPassword" type="password" required minlength="8" class="field" autocomplete="new-password" />
+              </div>
+              <button type="submit" class="btn-outline !py-2.5">Update password</button>
+            </form>
+          </section>
+        </div>
+
+        <% if (profile) { %>
+          <p class="mt-4 text-[11.5px] text-muted">Member since <%= formatDate(profile.created_at) %>.</p>
+        <% } %>
+      <% } %>
+    </div>
+  </div>
+</section>
