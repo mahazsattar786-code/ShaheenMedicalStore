@@ -164,12 +164,10 @@ for (const sku of SKUS) {
   const kind = KIND_BY_SKU[sku];
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 432" width="432" height="432" role="img">
   <title>${sku}</title>
-  <rect width="432" height="432" fill="#FFFFFF"/>
-  <ellipse cx="216" cy="356" rx="104" ry="14" fill="#143E39" opacity=".05"/>
-  ${silhouette(kind, pal)}
-  <g opacity=".55">
-    <rect x="188" y="398" width="56" height="5" rx="2.5" fill="${pal.accent}"/>
-    <rect x="200" y="408" width="32" height="4" rx="2" fill="${pal.accent}" opacity=".6"/>
+  <rect width="432" height="432" fill="#FBFCFB"/>
+  <ellipse cx="216" cy="352" rx="112" ry="15" fill="#143E39" opacity=".07"/>
+  <g transform="translate(216 216) scale(1.2) translate(-216 -222)">
+    ${silhouette(kind, pal)}
   </g>
 </svg>`;
   fs.writeFileSync(path.join(OUT, `${sku}.svg`), svg);
