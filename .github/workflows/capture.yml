@@ -6,7 +6,7 @@ on:
     paths:
       - '.github/workflows/capture.yml'
       - 'src/**'
-      - 'scripts/capture-screenshots.mjs'
+      - 'scripts/**'
 
 permissions:
   contents: write
