@@ -1,0 +1,39 @@
+<div class="max-w-2xl space-y-4">
+  <div>
+    <h1 class="text-[19px] font-semibold tracking-[-0.02em] text-ink">Store settings</h1>
+    <p class="mt-0.5 text-[12px] text-muted">Support contacts and delivery defaults shown across the storefront.</p>
+  </div>
+
+  <% const map = {}; settings.forEach(function (s) { map[s.key] = s.value; }); %>
+
+  <form method="post" action="/admin/settings" class="card-flat space-y-3.5 p-5">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+      <div>
+        <label for="support_phone" class="field-label">Support phone</label>
+        <input id="support_phone" name="support_phone" class="field" value="<%= map.support_phone || '' %>" />
+      </div>
+      <div>
+        <label for="support_whatsapp" class="field-label">WhatsApp number (international format)</label>
+        <input id="support_whatsapp" name="support_whatsapp" class="field" value="<%= map.support_whatsapp || '' %>" />
+      </div>
+      <div>
+        <label for="support_hours" class="field-label">Opening hours</label>
+        <input id="support_hours" name="support_hours" class="field" value="<%= map.support_hours || '' %>" />
+      </div>
+      <div>
+        <label for="delivery_fee" class="field-label">Delivery fee (PKR)</label>
+        <input id="delivery_fee" name="delivery_fee" type="number" min="0" step="1" class="field" value="<%= map.delivery_fee || '' %>" />
+      </div>
+      <div>
+        <label for="free_delivery_threshold" class="field-label">Free delivery over (PKR)</label>
+        <input id="free_delivery_threshold" name="free_delivery_threshold" type="number" min="0" step="1" class="field" value="<%= map.free_delivery_threshold || '' %>" />
+      </div>
+    </div>
+    <div class="rounded-btn bg-off-white px-3 py-2.5 text-[11px] leading-relaxed text-muted">
+      Delivery fee and free-delivery thresholds are read from the environment at boot and stored here for reference.
+      The customer-facing WhatsApp link uses the administrator-configured number.
+    </div>
+    <button type="submit" class="btn-primary !py-2.5 text-[12.5px]">Save settings</button>
+  </form>
+</div>

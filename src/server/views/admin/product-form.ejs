@@ -1,0 +1,190 @@
+<%
+  const isEdit = Boolean(product);
+  const v = values || {};
+  const action = isEdit ? `/admin/products/${product.id}/edit` : '/admin/products/new';
+%>
+<div class="space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <a href="/admin/products" class="text-[11.5px] font-medium text-muted hover:text-ink">← Products</a>
+      <h1 class="mt-1 text-[19px] font-semibold tracking-[-0.02em] text-ink"><%= isEdit ? 'Edit product' : 'New product' %></h1>
+      <% if (isEdit) { %><p class="mt-0.5 text-[12px] text-muted"><%= product.name %> · <%= product.sku %></p><% } %>
+    </div>
+    <% if (isEdit) { %>
+      <a href="/product/<%= product.slug %>" target="_blank" rel="noopener" class="btn-ghost !px-3 !py-2 text-[12px]"><%- icon('external-link','h-3.5 w-3.5') %> View on storefront</a>
+    <% } %>
+  </div>
+
+  <% if (error) { %>
+    <div class="flex items-start gap-2.5 rounded-card border border-[#F5C9CA] bg-[#FDF2F2] px-3.5 py-2.5">
+      <span class="mt-0.5 text-brand"><%- icon('alert-circle','h-4 w-4') %></span>
+      <p class="text-[12.5px] text-ink"><%= error %></p>
+    </div>
+  <% } %>
+
+  <form method="post" action="<%= action %>" enctype="multipart/form-data" class="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_320px]">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+    <div class="space-y-4">
+      <section class="card-flat p-4 sm:p-5">
+        <h2 class="text-[13px] font-semibold text-ink">Basics</h2>
+        <div class="mt-3 grid gap-3.5 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label for="name" class="field-label">Product name</label>
+            <input id="name" name="name" required minlength="2" maxlength="160" class="field" value="<%= v.name || '' %>" />
+          </div>
+          <div>
+            <label for="sku" class="field-label">SKU</label>
+            <input id="sku" name="sku" required maxlength="40" class="field" value="<%= v.sku || '' %>" />
+          </div>
+          <div>
+            <label for="packSize" class="field-label">Pack size</label>
+            <input id="packSize" name="packSize" maxlength="80" class="field" placeholder="e.g. 500 mg · 10 tablets" value="<%= v.pack_size || v.packSize || '' %>" />
+          </div>
+          <div>
+            <label for="categoryId" class="field-label">Category</label>
+            <select id="categoryId" name="categoryId" required class="field">
+              <option value="">Choose…</option>
+              <% categories.forEach(function (c) { %>
+                <option value="<%= c.id %>" <%= String(v.category_id || v.categoryId) === String(c.id) ? 'selected' : '' %>><%= c.name %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div>
+            <label for="brandId" class="field-label">Brand</label>
+            <select id="brandId" name="brandId" class="field">
+              <option value="">No brand</option>
+              <% brands.forEach(function (b) { %>
+                <option value="<%= b.id %>" <%= String(v.brand_id || v.brandId) === String(b.id) ? 'selected' : '' %>><%= b.name %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="shortDescription" class="field-label">Short description <span class="text-muted">(shown in listings)</span></label>
+            <input id="shortDescription" name="shortDescription" maxlength="200" class="field" value="<%= v.short_description || v.shortDescription || '' %>" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="description" class="field-label">Full description</label>
+            <textarea id="description" name="description" rows="5" maxlength="4000" class="field resize-none"><%= v.description || '' %></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card-flat p-4 sm:p-5">
+        <h2 class="text-[13px] font-semibold text-ink">Pricing</h2>
+        <div class="mt-3 grid gap-3.5 sm:grid-cols-3">
+          <div>
+            <label for="price" class="field-label">Price (PKR)</label>
+            <input id="price" name="price" type="number" step="0.01" min="0" required class="field" value="<%= v.price || '' %>" />
+          </div>
+          <div>
+            <label for="discountPrice" class="field-label">Discount price</label>
+            <input id="discountPrice" name="discountPrice" type="number" step="0.01" min="0" class="field" value="<%= v.discount_price || v.discountPrice || '' %>" />
+            <p class="field-hint">Leave blank for no discount.</p>
+          </div>
+          <div>
+            <label for="unit" class="field-label">Unit</label>
+            <input id="unit" name="unit" maxlength="30" class="field" value="<%= v.unit || 'piece' %>" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card-flat p-4 sm:p-5">
+        <h2 class="text-[13px] font-semibold text-ink">Stock & flags</h2>
+        <div class="mt-3 grid gap-3.5 sm:grid-cols-2">
+          <div>
+            <label for="stockQuantity" class="field-label">Stock quantity</label>
+            <input id="stockQuantity" name="stockQuantity" type="number" min="0" required class="field" value="<%= v.stock_quantity ?? v.stockQuantity ?? 0 %>" />
+          </div>
+          <div>
+            <label for="lowStockThreshold" class="field-label">Low stock threshold</label>
+            <input id="lowStockThreshold" name="lowStockThreshold" type="number" min="0" class="field" value="<%= v.low_stock_threshold ?? v.lowStockThreshold ?? 10 %>" />
+          </div>
+          <div class="sm:col-span-2 space-y-2.5">
+            <label class="flex items-start gap-2.5 rounded-btn border border-line px-3 py-2.5">
+              <input type="checkbox" name="requiresPrescription" class="mt-0.5 accent-ink" <%= v.requires_prescription || v.requiresPrescription ? 'checked' : '' %> />
+              <span>
+                <span class="block text-[12.5px] font-medium text-ink">Prescription required</span>
+                <span class="block text-[11px] text-muted">Customers must upload a prescription; a pharmacist review is required before confirmation.</span>
+              </span>
+            </label>
+            <div class="grid gap-2.5 sm:grid-cols-2">
+              <label class="flex items-center gap-2 rounded-btn border border-line px-3 py-2.5 text-[12.5px] text-ink">
+                <input type="checkbox" name="isActive" class="accent-ink" <%= v.is_active === undefined && !isEdit ? 'checked' : v.is_active || v.isActive ? 'checked' : '' %> /> Visible on the storefront
+              </label>
+              <label class="flex items-center gap-2 rounded-btn border border-line px-3 py-2.5 text-[12.5px] text-ink">
+                <input type="checkbox" name="isFeatured" class="accent-ink" <%= v.is_featured || v.isFeatured ? 'checked' : '' %> /> Feature on the homepage
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card-flat p-4 sm:p-5">
+        <h2 class="text-[13px] font-semibold text-ink">Search engine listing</h2>
+        <div class="mt-3 grid gap-3.5">
+          <div>
+            <label for="metaTitle" class="field-label">Meta title</label>
+            <input id="metaTitle" name="metaTitle" maxlength="160" class="field" value="<%= v.meta_title || v.metaTitle || '' %>" />
+          </div>
+          <div>
+            <label for="metaDescription" class="field-label">Meta description</label>
+            <textarea id="metaDescription" name="metaDescription" rows="2" maxlength="300" class="field resize-none"><%= v.meta_description || v.metaDescription || '' %></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="space-y-4">
+      <section class="card-flat p-4">
+        <h2 class="text-[13px] font-semibold text-ink">Image</h2>
+        <div class="mt-3 overflow-hidden rounded-[10px] border border-line bg-white p-2">
+          <img src="<%= images.length ? images[0].url : '/assets/images/products/placeholder.svg' %>" alt="" class="h-32 w-full object-contain" />
+        </div>
+        <label for="image" class="mt-3 block cursor-pointer rounded-btn border border-dashed border-line px-3 py-2.5 text-center text-[11.5px] text-muted hover:border-ink/30">
+          Upload image (JPG/PNG/WEBP)
+          <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+        </label>
+      </section>
+
+      <section class="card-flat p-4">
+        <button type="submit" class="btn-primary btn-block !py-2.5 text-[12.5px]"><%= isEdit ? 'Save product' : 'Create product' %></button>
+        <a href="/admin/products" class="mt-2 block text-center text-[11.5px] text-muted hover:text-ink">Cancel</a>
+      </section>
+
+      <% if (isEdit) { %>
+        <section class="card-flat p-4">
+          <h2 class="text-[13px] font-semibold text-ink">Quick stock adjustment</h2>
+          <form method="post" action="/admin/products/<%= product.id %>/stock" class="mt-2 space-y-2">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <input type="hidden" name="returnTo" value="/admin/products/<%= product.id %>/edit" />
+            <input name="quantity" type="number" min="0" required class="field !py-2 text-[12px]" value="<%= product.stock_quantity %>" aria-label="New stock quantity" />
+            <select name="reason" class="field !py-2 text-[12px]">
+              <option value="restock">Restock</option>
+              <option value="adjustment">Adjustment</option>
+              <option value="damage">Damage / expiry</option>
+              <option value="return">Return</option>
+            </select>
+            <input name="note" placeholder="Note (optional)" class="field !py-2 text-[12px]" maxlength="200" />
+            <button type="submit" class="btn-ghost btn-block !py-2 text-[12px]">Update stock</button>
+          </form>
+        </section>
+
+        <section class="card-flat p-4">
+          <h2 class="text-[13px] font-semibold text-ink">Alternatives</h2>
+          <p class="mt-1 text-[10.5px] leading-relaxed text-muted">Products shown as “similar options”. Never implied to be interchangeable without professional advice.</p>
+          <form method="post" action="/admin/products/<%= product.id %>/alternatives" class="mt-2 space-y-2">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <input name="alternativeIds" placeholder="Product IDs, comma separated" class="field !py-2 text-[12px]" value="<%= alternatives.map(function (a) { return a.id; }).join(',') %>" />
+            <button type="submit" class="btn-ghost btn-block !py-2 text-[12px]">Save alternatives</button>
+          </form>
+          <% if (alternatives.length) { %>
+            <ul class="mt-2 space-y-1 text-[11px] text-muted">
+              <% alternatives.forEach(function (a) { %><li>· <%= a.name %></li><% }); %>
+            </ul>
+          <% } %>
+        </section>
+      <% } %>
+    </aside>
+  </form>
+</div>

@@ -72,7 +72,7 @@
               <tr>
                 <td class="px-5"><a href="/admin/orders/<%= o.id %>" class="font-medium text-ink hover:text-brand"><%= o.order_number %></a></td>
                 <td><%= o.customer_name %><span class="block text-[11px] text-muted"><%= o.customer_phone %></span></td>
-                <td><span class="pill <%= o.status === 'delivered' ? 'pill-ok' : o.status === 'cancelled' ? 'pill-out' : o.status === 'prescription_review' ? 'pill-warn' : 'pill-neutral' %>"><%= labels[o.status] %></span></td>
+                <td><span class="pill <%= o.status === 'delivered' ? 'pill-ok' : o.status === 'cancelled' ? 'pill-out' : o.status === 'prescription_review' ? 'pill-warn' : 'pill-neutral' %>"><%= ORDER_STATUS_LABELS[o.status] %></span></td>
                 <td class="px-5 text-right font-semibold"><%= formatPKR(o.total) %></td>
               </tr>
             <% }); %>

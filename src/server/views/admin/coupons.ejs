@@ -1,0 +1,97 @@
+<div class="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_330px]">
+  <div class="space-y-4">
+    <div>
+      <h1 class="text-[19px] font-semibold tracking-[-0.02em] text-ink">Coupons</h1>
+      <p class="mt-0.5 text-[12px] text-muted"><%= coupons.length %> promotional code<%= coupons.length === 1 ? '' : 's' %></p>
+    </div>
+
+    <div class="card-flat overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="table-base">
+          <thead><tr><th class="px-4">Code</th><th>Discount</th><th>Conditions</th><th class="text-center">Used</th><th>Expires</th><th class="text-center">Active</th><th class="px-4 text-right"></th></tr></thead>
+          <tbody>
+            <% coupons.forEach(function (c) { %>
+              <tr class="hover:bg-off-white/60">
+                <td class="px-4">
+                  <span class="text-[12.5px] font-semibold text-ink"><%= c.code %></span>
+                  <span class="block text-[10.5px] text-muted"><%= c.description %></span>
+                </td>
+                <td class="text-[12px]">
+                  <%= c.discount_type === 'percentage' ? `${Number(c.discount_value)}%` : formatPKR(c.discount_value) %>
+                  <% if (c.max_discount) { %><span class="block text-[10.5px] text-muted">max <%= formatPKR(c.max_discount) %></span><% } %>
+                </td>
+                <td class="text-[11px] text-muted">
+                  <% if (Number(c.min_order_total) > 0) { %>min <%= formatPKR(c.min_order_total) %><br /><% } %>
+                  <%= c.usage_limit ? `${c.usage_limit} uses` : 'unlimited uses' %>
+                </td>
+                <td class="text-center text-[12px]"><%= c.used_count %></td>
+                <td class="text-[11px] text-muted"><%= c.expires_at ? formatDate(c.expires_at) : '—' %></td>
+                <td class="text-center"><span class="pill <%= c.is_active ? 'pill-ok' : 'pill-neutral' %>"><%= c.is_active ? 'Active' : 'Off' %></span></td>
+                <td class="px-4 text-right">
+                  <div class="inline-flex gap-1.5">
+                    <form method="post" action="/admin/coupons/<%= c.id %>/toggle">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                      <input type="hidden" name="active" value="<%= !c.is_active %>" />
+                      <button class="inline-flex h-7 items-center rounded-btn border border-line px-2 text-[10.5px] text-muted hover:text-ink"><%= c.is_active ? 'Disable' : 'Enable' %></button>
+                    </form>
+                    <form method="post" action="/admin/coupons/<%= c.id %>/delete">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                      <button class="inline-flex h-7 w-7 items-center justify-center rounded-btn border border-line text-muted hover:border-brand hover:text-brand" title="Delete"><%- icon('trash-2','h-3.5 w-3.5') %></button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }); %>
+            <% if (!coupons.length) { %><tr><td colspan="7" class="px-4 py-10 text-center text-muted">No coupons yet.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <aside class="card-flat h-fit p-4">
+    <h2 class="text-[13px] font-semibold text-ink">Create a coupon</h2>
+    <form method="post" action="/admin/coupons" class="mt-3 space-y-2.5">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <div>
+        <label for="c-code" class="field-label">Code</label>
+        <input id="c-code" name="code" required maxlength="40" class="field !py-2 text-[12.5px] uppercase" placeholder="WELCOME10" />
+      </div>
+      <div>
+        <label for="c-desc" class="field-label">Description</label>
+        <input id="c-desc" name="description" maxlength="120" class="field !py-2 text-[12.5px]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label for="c-type" class="field-label">Type</label>
+          <select id="c-type" name="discountType" class="field !py-2 text-[12.5px]">
+            <option value="percentage">Percentage</option>
+            <option value="fixed">Fixed PKR</option>
+          </select>
+        </div>
+        <div>
+          <label for="c-value" class="field-label">Value</label>
+          <input id="c-value" name="discountValue" type="number" min="0" step="0.01" required class="field !py-2 text-[12.5px]" />
+        </div>
+        <div>
+          <label for="c-min" class="field-label">Min order (PKR)</label>
+          <input id="c-min" name="minOrderTotal" type="number" min="0" step="1" value="0" class="field !py-2 text-[12.5px]" />
+        </div>
+        <div>
+          <label for="c-max" class="field-label">Max discount</label>
+          <input id="c-max" name="maxDiscount" type="number" min="0" step="1" class="field !py-2 text-[12.5px]" />
+        </div>
+        <div>
+          <label for="c-limit" class="field-label">Usage limit</label>
+          <input id="c-limit" name="usageLimit" type="number" min="1" class="field !py-2 text-[12.5px]" />
+        </div>
+        <div>
+          <label for="c-exp" class="field-label">Expires</label>
+          <input id="c-exp" name="expiresAt" type="date" class="field !py-2 text-[12.5px]" />
+        </div>
+      </div>
+      <label class="flex items-center gap-2 text-[12px] text-ink"><input type="checkbox" name="isActive" checked class="accent-ink" /> Active immediately</label>
+      <button type="submit" class="btn-primary btn-block !py-2.5 text-[12.5px]">Create coupon</button>
+    </form>
+  </aside>
+</div>

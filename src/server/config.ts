@@ -49,6 +49,12 @@ export const env = {
   uploadDir: path.isAbsolute(process.env.UPLOAD_DIR || '')
     ? (process.env.UPLOAD_DIR as string)
     : path.join(root, process.env.UPLOAD_DIR || 'storage'),
+  rateLimit: {
+    // Requests per minute per IP for general browsing; auth attempts per 15 min.
+    general: num(process.env.RATE_LIMIT_PER_MINUTE, 240),
+    auth: num(process.env.RATE_LIMIT_AUTH, 20),
+    write: num(process.env.RATE_LIMIT_WRITE, 90),
+  },
   maxPrescriptionMb: num(process.env.MAX_PRESCRIPTION_MB, 5),
   maxImageMb: num(process.env.MAX_IMAGE_MB, 4),
   admin: {

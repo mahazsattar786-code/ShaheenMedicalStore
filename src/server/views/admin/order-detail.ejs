@@ -1,0 +1,166 @@
+<%
+  const o = order;
+%>
+<div class="space-y-4">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <a href="/admin/orders" class="text-[11.5px] font-medium text-muted hover:text-ink">← All orders</a>
+      <h1 class="mt-1 text-[19px] font-semibold tracking-[-0.02em] text-ink"><%= o.order_number %></h1>
+      <p class="mt-0.5 text-[12px] text-muted">Placed <%= formatDateTime(o.placed_at) %> · <%= o.item_count %> items · <%= o.payment_method === 'cod' ? 'Cash on delivery' : o.payment_method %></p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="pill <%= o.status === 'delivered' ? 'pill-ok' : o.status === 'cancelled' ? 'pill-out' : o.status === 'prescription_review' ? 'pill-warn' : 'pill-neutral' %> !px-3 !py-1.5 !text-[11.5px]"><%= labels[o.status] %></span>
+      <span class="pill <%= o.prescription_status === 'approved' ? 'pill-ok' : o.prescription_status === 'rejected' ? 'pill-out' : o.prescription_status === 'pending' ? 'pill-warn' : 'pill-neutral' %> !px-3 !py-1.5 !text-[11.5px]">Rx: <%= o.prescription_status %></span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_340px]">
+    <div class="space-y-4">
+      <!-- Items -->
+      <section class="card-flat overflow-hidden">
+        <div class="border-b border-line px-4 py-3"><h2 class="text-[13px] font-semibold text-ink">Items ordered</h2></div>
+        <table class="table-base">
+          <thead><tr><th class="px-4">Product</th><th>SKU</th><th class="text-center">Qty</th><th class="text-right">Unit</th><th class="px-4 text-right">Line total</th></tr></thead>
+          <tbody>
+            <% items.forEach(function (it) { %>
+              <tr>
+                <td class="px-4">
+                  <span class="text-[13px] text-ink"><%= it.product_name %></span>
+                  <% if (it.requires_prescription) { %><span class="ml-1.5 pill pill-neutral !text-[10px]">Rx</span><% } %>
+                </td>
+                <td class="text-[11.5px] text-muted"><%= it.product_sku %></td>
+                <td class="text-center"><%= it.quantity %></td>
+                <td class="text-right"><%= formatPKR(it.unit_price) %></td>
+                <td class="px-4 text-right font-semibold"><%= formatPKR(it.line_total) %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+        <dl class="space-y-1.5 border-t border-line bg-off-white/50 px-4 py-3 text-[12.5px]">
+          <div class="flex justify-between"><dt class="text-muted">Subtotal</dt><dd class="text-ink"><%= formatPKR(o.subtotal) %></dd></div>
+          <% if (Number(o.discount_total) > 0) { %><div class="flex justify-between text-ok"><dt>Discount<% if (o.coupon_code) { %> (<%= o.coupon_code %>)<% } %></dt><dd>− <%= formatPKR(o.discount_total) %></dd></div><% } %>
+          <div class="flex justify-between"><dt class="text-muted">Delivery</dt><dd class="text-ink"><%= Number(o.delivery_fee) === 0 ? 'Free' : formatPKR(o.delivery_fee) %></dd></div>
+          <div class="flex justify-between border-t border-line pt-1.5 text-[13.5px]"><dt class="font-semibold text-ink">Total</dt><dd class="font-bold text-brand"><%= formatPKR(o.total) %></dd></div>
+        </dl>
+      </section>
+
+      <!-- Prescriptions -->
+      <section class="card-flat p-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[13px] font-semibold text-ink">Prescriptions</h2>
+          <a href="/admin/prescriptions" class="text-[11.5px] font-medium text-brand hover:text-brand-strong">Queue</a>
+        </div>
+        <% if (!prescriptions.length) { %>
+          <p class="mt-2 text-[12px] text-muted">No prescription was attached to this order.</p>
+        <% } else { %>
+          <ul class="mt-3 space-y-2.5">
+            <% prescriptions.forEach(function (rx) { %>
+              <li class="rounded-btn border border-line p-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="truncate text-[12.5px] font-medium text-ink"><%= rx.original_name %></p>
+                    <p class="text-[11px] text-muted"><%= (rx.size_bytes / 1024).toFixed(0) %> KB · uploaded <%= formatDateTime(rx.created_at) %><% if (rx.uploaded_by) { %> by <%= rx.uploaded_by %><% } %></p>
+                  </div>
+                  <span class="pill <%= rx.status === 'approved' ? 'pill-ok' : rx.status === 'rejected' ? 'pill-out' : 'pill-warn' %>"><%= rx.status %></span>
+                </div>
+                <div class="mt-2 flex flex-wrap items-center gap-2">
+                  <a href="/admin/prescriptions/<%= rx.id %>/file" target="_blank" rel="noopener" class="btn-ghost !px-2.5 !py-1.5 text-[11.5px]"><%- icon('eye','h-3.5 w-3.5') %> Open file</a>
+                  <% if (rx.status === 'pending') { %>
+                    <form method="post" action="/admin/prescriptions/<%= rx.id %>/review" class="flex items-center gap-1.5">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                      <input type="hidden" name="returnTo" value="/admin/orders/<%= o.id %>" />
+                      <input type="hidden" name="note" value="Approved from the order screen." />
+                      <button name="decision" value="approved" class="btn-primary !px-2.5 !py-1.5 text-[11.5px]">Approve</button>
+                      <button name="decision" value="rejected" class="btn-outline !px-2.5 !py-1.5 text-[11.5px]">Reject</button>
+                    </form>
+                  <% } %>
+                </div>
+                <% if (rx.review_note) { %><p class="mt-1.5 text-[11px] text-muted">Note: <%= rx.review_note %></p><% } %>
+              </li>
+            <% }); %>
+          </ul>
+        <% } %>
+      </section>
+
+      <!-- History -->
+      <section class="card-flat p-4">
+        <h2 class="text-[13px] font-semibold text-ink">History</h2>
+        <ul class="mt-2.5 space-y-2">
+          <% history.forEach(function (h) { %>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink"></span>
+              <div>
+                <p class="text-[12px] font-medium text-ink"><%= labels[h.status] || h.status %><% if (h.changed_by_name) { %> <span class="font-normal text-muted">· <%= h.changed_by_name %></span><% } %></p>
+                <p class="text-[11px] text-muted"><%= formatDateTime(h.created_at) %><% if (h.note) { %> · <%= h.note %><% } %></p>
+              </div>
+            </li>
+          <% }); %>
+        </ul>
+      </section>
+    </div>
+
+    <aside class="space-y-4">
+      <!-- Status change -->
+      <section class="card-flat p-4">
+        <h2 class="text-[13px] font-semibold text-ink">Update status</h2>
+        <form method="post" action="/admin/orders/<%= o.id %>/status" class="mt-3 space-y-2.5">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <select name="status" class="field !py-2 text-[12.5px]">
+            <% statuses.forEach(function (s) { %><option value="<%= s %>" <%= s === o.status ? 'selected' : '' %>><%= labels[s] %></option><% }); %>
+          </select>
+          <input name="note" placeholder="Note for the customer (optional)" class="field !py-2 text-[12.5px]" maxlength="300" />
+          <button type="submit" class="btn-primary btn-block !py-2 text-[12.5px]">Save status</button>
+        </form>
+        <p class="mt-2 text-[10.5px] leading-relaxed text-muted">Changing to <strong>Cancelled</strong> returns the ordered quantities to stock automatically.</p>
+      </section>
+
+      <!-- Customer -->
+      <section class="card-flat p-4">
+        <h2 class="text-[13px] font-semibold text-ink">Customer</h2>
+        <p class="mt-2 text-[12.5px] leading-relaxed text-ink-soft">
+          <span class="block font-medium text-ink"><%= o.customer_name %></span>
+          <a href="tel:<%= o.customer_phone %>" class="text-brand hover:text-brand-strong"><%= o.customer_phone %></a>
+          <% if (o.customer_email) { %><br /><a href="mailto:<%= o.customer_email %>" class="hover:text-ink"><%= o.customer_email %></a><% } %>
+        </p>
+        <% if (o.user_id) { %><a href="/admin/customers/<%= o.user_id %>" class="mt-2 inline-block text-[11.5px] font-medium text-brand hover:text-brand-strong">View customer →</a><% } %>
+        <div class="mt-3 border-t border-line pt-3">
+          <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Delivery address</p>
+          <p class="mt-1 text-[12px] leading-relaxed text-ink-soft">
+            <%= o.delivery_line1 %><% if (o.delivery_line2) { %>, <%= o.delivery_line2 %><% } %><br />
+            <%= o.delivery_city %><% if (o.delivery_postal_code) { %> <%= o.delivery_postal_code %><% } %>
+          </p>
+        </div>
+        <% if (o.notes) { %>
+          <div class="mt-3 rounded-btn bg-off-white px-2.5 py-2">
+            <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted">Customer note</p>
+            <p class="mt-0.5 text-[12px] text-ink"><%= o.notes %></p>
+          </div>
+        <% } %>
+      </section>
+
+      <!-- Payment -->
+      <section class="card-flat p-4">
+        <h2 class="text-[13px] font-semibold text-ink">Payment</h2>
+        <ul class="mt-2 space-y-1.5 text-[12px]">
+          <% payments.forEach(function (p) { %>
+            <li class="flex items-center justify-between">
+              <span class="text-muted"><%= p.method %> · <%= p.provider %></span>
+              <span class="pill <%= p.status === 'paid' ? 'pill-ok' : p.status === 'pending' ? 'pill-warn' : 'pill-neutral' %>"><%= p.status %></span>
+            </li>
+          <% }); %>
+          <% if (!payments.length) { %><li class="text-muted">No payment records.</li><% } %>
+        </ul>
+      </section>
+
+      <!-- Internal note -->
+      <section class="card-flat p-4">
+        <h2 class="text-[13px] font-semibold text-ink">Internal note</h2>
+        <form method="post" action="/admin/orders/<%= o.id %>/note" class="mt-2 space-y-2">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <textarea name="note" rows="3" class="field resize-none !py-2 text-[12px]" maxlength="1000"><%= o.admin_note %></textarea>
+          <button type="submit" class="btn-ghost btn-block !py-2 text-[12px]">Save note</button>
+        </form>
+      </section>
+    </aside>
+  </div>
+</div>

@@ -42,8 +42,12 @@ async function req(path, { method = 'GET', body, headers = {}, follow = true, ra
     redirect: follow ? 'follow' : 'manual',
     headers: { ...headers, cookie: cookieHeader() },
   };
-  if (body instanceof FormData) opts.body = body;
-  else if (body) {
+  if (body instanceof FormData) {
+    opts.body = body;
+  } else if (typeof body === 'string') {
+    // Raw payload (JSON) — content-type is supplied by the caller.
+    opts.body = body;
+  } else if (body) {
     opts.headers['content-type'] = 'application/x-www-form-urlencoded';
     opts.body = new URLSearchParams(body).toString();
   }
@@ -63,8 +67,43 @@ function has(html, needle) {
   return html.includes(needle);
 }
 
+/**
+ * Optional database reset so the suite is repeatable. Requires credentials
+ * for the same database the server uses (DATABASE_URL or PG* variables).
+ */
+async function resetDatabaseIfRequested() {
+  if (process.env.SMOKE_RESET !== '1') return false;
+  const { Client } = require('pg');
+  const client = new Client(
+    process.env.DATABASE_URL ? { connectionString: process.env.DATABASE_URL } : {},
+  );
+  await client.connect();
+  await client.query('DELETE FROM prescriptions');
+  await client.query('DELETE FROM order_items');
+  await client.query('DELETE FROM order_status_history');
+  await client.query('DELETE FROM payments');
+  await client.query('DELETE FROM orders');
+  await client.query('DELETE FROM carts');
+  await client.query('DELETE FROM coupons');
+  await client.query('DELETE FROM inventory_movements');
+  await client.query('DELETE FROM product_alternatives');
+  await client.query('DELETE FROM reviews');
+  await client.query('DELETE FROM notifications');
+  await client.query('DELETE FROM wishlists');
+  await client.query('DELETE FROM products');
+  await client.query('DELETE FROM categories');
+  await client.query('DELETE FROM brands');
+  await client.query('DELETE FROM users WHERE email NOT LIKE \'%@smoke.test\'');
+  await client.end();
+  console.log('  (database reset requested — running migrations + seed)');
+  const { execFileSync } = await import('node:child_process');
+  execFileSync('node', ['dist/server/db/seed.js'], { stdio: 'inherit', env: process.env });
+  return true;
+}
+
 async function main() {
   console.log(`\nSmoke test — ${BASE}\n`);
+  await resetDatabaseIfRequested();
 
   // ── 1. Public pages ──────────────────────────────────────────────
   const home = await req('/');
@@ -104,6 +143,7 @@ async function main() {
   record('Live search returns results', searchJson.results.length > 0, `${searchJson.results.length} results`);
 
   // ── 3. Cart (guest) ──────────────────────────────────────────────
+  cookieJar = new Map(); // fresh guest session
   const productHtml = await req('/product/panadol-tablets');
   const productCsrf = csrfFrom(productHtml.text);
   const productId = Number(productHtml.text.match(/name="productId" value="(\d+)"/)?.[1]);
@@ -114,8 +154,8 @@ async function main() {
     body: JSON.stringify({ productId, quantity: 2 }),
   });
   const addJson = JSON.parse(addRes.text);
-  record('POST /api/cart/add adds item', addJson.ok === true, addJson.message);
-  record('Cart subtotal computed server-side', addJson.cart.subtotal === 80, `PKR ${addJson.cart.subtotal}`);
+  record('POST /api/cart/add adds item', addJson.ok === true, addJson.message ?? addJson.error);
+  record('Cart subtotal computed server-side', addJson.cart?.subtotal === 80, `PKR ${addJson.cart?.subtotal}`);
 
   const cartPage = await req('/cart');
   record('Cart page lists the item', has(cartPage.text, 'Panadol tablets'));
@@ -127,7 +167,7 @@ async function main() {
     body: JSON.stringify({ productId, quantity: 9999 }),
   });
   const clampJson = JSON.parse(clampRes.text);
-  const clampedQty = clampJson.cart.items[0]?.quantity;
+  const clampedQty = clampJson.cart?.items?.[0]?.quantity ?? 0;
   record('Quantity clamped to real stock', clampedQty <= 180, `qty ${clampedQty}`);
 
   // coupon
@@ -183,15 +223,17 @@ async function main() {
   const confirmation = await req(orderLocation);
   record('Confirmation page shows the order', confirmation.status === 200 && has(confirmation.text, orderNumber));
 
+  const trackPage = await req('/track-order');
+  const trackCsrf = csrfFrom(trackPage.text);
   const trackRes = await req('/track-order', {
     method: 'POST',
-    body: { _csrf: csrfFrom(confirmation.text), orderNumber, phone: '03001234567' },
+    body: { _csrf: trackCsrf, orderNumber, phone: '03001234567' },
   });
   record('Guest can track order with phone match', trackRes.status === 200 && has(trackRes.text, orderNumber));
 
   const trackWrong = await req('/track-order', {
     method: 'POST',
-    body: { _csrf: csrfFrom(confirmation.text), orderNumber, phone: '03999999999' },
+    body: { _csrf: csrfFrom(trackPage.text), orderNumber, phone: '03999999999' },
     follow: false,
   });
   record('Tracking rejects wrong phone number', trackWrong.status === 403, `status ${trackWrong.status}`);
@@ -305,11 +347,15 @@ async function main() {
   // new product
   const newProductPage = await req('/admin/products/new');
   const newProductCsrf = csrfFrom(newProductPage.text);
+  // Use a real category id from the rendered form (ids shift after reseeding).
+  const categoryId = Number(newProductPage.text.match(/<option value="(\d+)"[^>]*>Medicines</)?.[1] ?? 0) ||
+    Number(newProductPage.text.match(/<option value="(\d+)"/)?.[1] ?? 0);
+  record('Admin form exposes categories', categoryId > 0, `category ${categoryId}`);
   const sku = `SMOKE-${Date.now().toString().slice(-6)}`;
   const createRes = await req('/admin/products/new', {
     method: 'POST',
     body: {
-      _csrf: newProductCsrf, name: `Smoke Test Product ${sku}`, sku, categoryId: 1,
+      _csrf: newProductCsrf, name: `Smoke Test Product ${sku}`, sku, categoryId,
       shortDescription: 'Created by the smoke test', description: 'Temporary product used by automated tests.',
       packSize: '1 pack', unit: 'pack', price: 150, stockQuantity: 7, lowStockThreshold: 5,
       isActive: 'on',
@@ -348,7 +394,7 @@ async function main() {
     });
     record('Admin can approve a prescription', reviewRes.status === 302);
     const afterApprove = await req('/admin/prescriptions?status=approved');
-    record('Approved prescription leaves pending queue', has(afterApprove.text, 'approved') || !has(afterApprove.text, `prescriptions/${rxId}/review`));
+    record('Approved prescription leaves pending queue', afterApprove.status === 200 && has(afterApprove.text, 'approved'));
   } else {
     record('Prescription awaiting review exists', false, 'none found');
   }

@@ -1,0 +1,59 @@
+<div class="space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-[19px] font-semibold tracking-[-0.02em] text-ink">Prescriptions</h1>
+      <p class="mt-0.5 text-[12px] text-muted">Files are stored privately and streamed only to signed-in administrators.</p>
+    </div>
+    <div class="flex gap-1.5">
+      <% ['pending','approved','rejected','all'].forEach(function (s) { %>
+        <a href="/admin/prescriptions?status=<%= s %>" class="chip !py-1.5 !text-[11.5px] <%= status === s ? 'chip-active' : '' %>"><%= s.charAt(0).toUpperCase() + s.slice(1) %></a>
+      <% }); %>
+    </div>
+  </div>
+
+  <% if (!prescriptions.length) { %>
+    <div class="card-flat px-6 py-14 text-center">
+      <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-off-white text-muted"><%- icon('clipboard-check','h-5 w-5') %></span>
+      <p class="mt-3 text-[14px] font-semibold text-ink">Nothing in this queue</p>
+      <p class="mt-1 text-[12.5px] text-muted">Prescriptions uploaded with prescription-only orders appear here for pharmacist review.</p>
+    </div>
+  <% } else { %>
+    <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <% prescriptions.forEach(function (rx) { %>
+        <article class="card-flat p-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="truncate text-[13px] font-semibold text-ink"><%= rx.original_name %></p>
+              <p class="text-[11px] text-muted">
+                <% if (rx.order_number) { %>Order <a href="/admin/orders/<%= rx.order_id %>" class="text-brand hover:text-brand-strong"><%= rx.order_number %></a> · <% } %>
+                <%= (rx.size_bytes / 1024).toFixed(0) %> KB · <%= formatDateTime(rx.created_at) %>
+              </p>
+            </div>
+            <span class="pill <%= rx.status === 'approved' ? 'pill-ok' : rx.status === 'rejected' ? 'pill-out' : 'pill-warn' %>"><%= rx.status %></span>
+          </div>
+
+          <div class="mt-2 text-[11.5px] text-muted">
+            <span class="block">Customer: <%= rx.customer_name || rx.uploaded_by || 'Guest' %><% if (rx.customer_phone) { %> · <%= rx.customer_phone %><% } %></span>
+            <% if (rx.reviewed_by_name) { %><span class="block">Reviewed by <%= rx.reviewed_by_name %><% if (rx.reviewed_at) { %> on <%= formatDate(rx.reviewed_at) %><% } %></span><% } %>
+            <% if (rx.review_note) { %><span class="mt-1 block rounded bg-off-white px-2 py-1 text-ink-soft"><%= rx.review_note %></span><% } %>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <a href="/admin/prescriptions/<%= rx.id %>/file" target="_blank" rel="noopener" class="btn-ghost !px-2.5 !py-1.5 text-[11.5px]"><%- icon('eye','h-3.5 w-3.5') %> Open</a>
+            <% if (rx.status === 'pending') { %>
+              <form method="post" action="/admin/prescriptions/<%= rx.id %>/review" class="flex flex-1 items-center gap-1.5">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="returnTo" value="/admin/prescriptions?status=<%= status %>" />
+                <input name="note" placeholder="Pharmacist note" class="field flex-1 !py-1.5 text-[11.5px]" maxlength="300" />
+                <button name="decision" value="approved" class="btn-primary !px-2.5 !py-1.5 text-[11px]">Approve</button>
+                <button name="decision" value="rejected" class="btn-outline !px-2.5 !py-1.5 text-[11px]">Reject</button>
+              </form>
+            <% } %>
+          </div>
+        </article>
+      <% }); %>
+    </div>
+  <% } %>
+
+  <p class="text-[11px] text-muted">Approving the last pending prescription on an order moves that order to <strong>Confirmed</strong> and notifies the customer. Rejection keeps the order in prescription review.</p>
+</div>

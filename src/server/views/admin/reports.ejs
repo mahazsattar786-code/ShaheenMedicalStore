@@ -1,0 +1,115 @@
+<div class="space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-[19px] font-semibold tracking-[-0.02em] text-ink">Reports</h1>
+      <p class="mt-0.5 text-[12px] text-muted">Live figures straight from PostgreSQL — cancelled orders excluded from revenue.</p>
+    </div>
+    <div class="flex gap-1.5">
+      <% ['daily','weekly','monthly'].forEach(function (r) { %>
+        <a href="/admin/reports?range=<%= r %>" class="chip !py-1.5 !text-[11.5px] <%= range === r ? 'chip-active' : '' %>"><%= r.charAt(0).toUpperCase() + r.slice(1) %></a>
+      <% }); %>
+    </div>
+  </div>
+
+  <section class="card-flat p-4">
+    <h2 class="text-[13px] font-semibold text-ink">Sales trend — last 30 days</h2>
+    <div class="mt-4 flex h-[130px] items-end gap-[3px]">
+      <% trends.forEach(function (t) { const h = Math.max(2, Math.round((Number(t.sales) / maxTrend) * 120)); %>
+        <div class="group relative flex-1">
+          <div class="w-full rounded-t-[2px] <%= Number(t.sales) > 0 ? 'bg-ink' : 'bg-line' %>" style="height: <%= h %>px"></div>
+          <span class="absolute -top-6 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded bg-ink px-1.5 py-0.5 text-[9.5px] text-white group-hover:block"><%= formatPKR(t.sales) %></span>
+        </div>
+      <% }); %>
+    </div>
+    <div class="mt-2 flex justify-between text-[10px] text-muted"><span><%= trends[0] ? trends[0].day : '' %></span><span>today</span></div>
+  </section>
+
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+    <section class="card-flat overflow-hidden">
+      <div class="border-b border-line px-4 py-3"><h2 class="text-[13px] font-semibold text-ink"><%= range.charAt(0).toUpperCase() + range.slice(1) %> sales</h2></div>
+      <div class="max-h-[340px] overflow-y-auto">
+        <table class="table-base">
+          <thead><tr><th class="px-4">Period</th><th class="text-center">Orders</th><th class="text-right">Revenue</th><th class="px-4 text-right">Avg. order</th></tr></thead>
+          <tbody>
+            <% sales.forEach(function (s) { %>
+              <tr><td class="px-4 text-[12px]"><%= s.period %></td><td class="text-center"><%= s.orders %></td><td class="text-right font-semibold"><%= formatPKR(s.revenue) %></td><td class="px-4 text-right text-muted"><%= formatPKR(s.average) %></td></tr>
+            <% }); %>
+            <% if (!sales.length) { %><tr><td colspan="4" class="px-4 py-8 text-center text-muted">No sales in this period.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card-flat overflow-hidden">
+      <div class="border-b border-line px-4 py-3"><h2 class="text-[13px] font-semibold text-ink">Best-selling products</h2></div>
+      <div class="max-h-[340px] overflow-y-auto">
+        <table class="table-base">
+          <thead><tr><th class="px-4">Product</th><th class="text-center">Sold</th><th class="px-4 text-right">Revenue</th></tr></thead>
+          <tbody>
+            <% top.forEach(function (t) { %>
+              <tr>
+                <td class="px-4"><a href="/admin/products/<%= t.id %>/edit" class="text-[12px] text-ink hover:text-brand"><%= t.name %></a></td>
+                <td class="text-center text-[12px]"><%= t.qty %></td>
+                <td class="px-4 text-right text-[12px] font-semibold"><%= formatPKR(t.revenue) %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card-flat overflow-hidden">
+      <div class="border-b border-line px-4 py-3"><h2 class="text-[13px] font-semibold text-ink">Orders by status</h2></div>
+      <div class="p-4">
+        <ul class="space-y-2">
+          <% orders.byStatus.forEach(function (s) { %>
+            <li class="flex items-center justify-between text-[12px]">
+              <span class="text-ink"><%= ORDER_STATUS_LABELS[s.status] || s.status %></span>
+              <span class="flex items-center gap-3"><span class="text-muted"><%= s.count %></span><span class="w-20 text-right font-semibold text-ink"><%= formatPKR(s.value) %></span></span>
+            </li>
+          <% }); %>
+        </ul>
+        <div class="mt-3 border-t border-line pt-3">
+          <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">By payment method</p>
+          <ul class="mt-1.5 space-y-1.5">
+            <% orders.byPayment.forEach(function (p) { %>
+              <li class="flex items-center justify-between text-[12px]"><span class="text-ink"><%= p.payment_method %></span><span class="text-muted"><%= p.count %> orders · <%= formatPKR(p.value) %></span></li>
+            <% }); %>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card-flat overflow-hidden">
+      <div class="border-b border-line px-4 py-3"><h2 class="text-[13px] font-semibold text-ink">Inventory report</h2></div>
+      <div class="max-h-[340px] overflow-y-auto">
+        <table class="table-base">
+          <thead><tr><th class="px-4">Category</th><th class="text-center">Products</th><th class="text-center">Units</th><th class="text-center">Low</th><th class="px-4 text-right">Value</th></tr></thead>
+          <tbody>
+            <% inventory.forEach(function (i) { %>
+              <tr>
+                <td class="px-4 text-[12px] text-ink"><%= i.category %></td>
+                <td class="text-center text-[12px]"><%= i.products %></td>
+                <td class="text-center text-[12px]"><%= i.units %></td>
+                <td class="text-center"><span class="pill <%= i.low_stock > 0 ? 'pill-warn' : 'pill-neutral' %>"><%= i.low_stock %></span></td>
+                <td class="px-4 text-right text-[12px] font-semibold"><%= formatPKR(i.value) %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card-flat overflow-hidden">
+    <div class="border-b border-line px-4 py-3"><h2 class="text-[13px] font-semibold text-ink">Orders by city</h2></div>
+    <div class="p-4">
+      <ul class="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+        <% orders.byCity.forEach(function (c) { %>
+          <li class="flex items-center justify-between rounded-btn border border-line px-3 py-2 text-[12px]"><span class="text-ink"><%= c.city %></span><span class="text-muted"><%= c.count %> · <%= formatPKR(c.value) %></span></li>
+        <% }); %>
+        <% if (!orders.byCity.length) { %><li class="text-[12px] text-muted">No deliveries yet.</li><% } %>
+      </ul>
+    </div>
+  </section>
+</div>

@@ -17,14 +17,19 @@ import {
   contactSchema, passwordSchema, trackOrderSchema,
 } from '../validation/schemas';
 import { prescriptionUpload } from '../middleware/upload';
+import { verifyMultipartCsrf } from '../middleware/csrf';
 import { query, one } from '../db/pool';
 import { formatPKR } from '../../shared/format';
 import { ORDER_STATUSES } from '../../shared/types';
 
 function render(res: Response, view: string, data: Record<string, unknown> = {}): void {
-  res.render(view, data, (err, html) => {
+  res.render(view, data, (err, body) => {
     if (err) throw err;
-    res.send(html);
+    const layout = view.startsWith('admin/') ? 'layouts/admin' : 'layouts/main';
+    res.render(layout, { ...data, body }, (layoutErr, html) => {
+      if (layoutErr) throw layoutErr;
+      res.send(html);
+    });
   });
 }
 
@@ -450,6 +455,7 @@ export default function registerWebRoutes(app: Express): void {
   app.post(
     '/checkout',
     prescriptionUpload.array('prescriptions', 4),
+    verifyMultipartCsrf,
     wrap(async (req, res) => {
       const cart = await getCart(req);
       if (cart.items.length === 0) return res.redirect('/cart');
@@ -523,7 +529,7 @@ export default function registerWebRoutes(app: Express): void {
   // ── Order tracking (guest + customer) ─────────────────────────────────
   app.get('/track-order', (req, res) => {
     res.locals.pageTitle = `Track an order — ${env.store.name}`;
-    render(res, 'pages/track-order', { error: null, orderNumber: '', order: null, items: [], history: [] });
+    render(res, 'pages/track-order', { error: null, orderNumber: '', order: null, items: [], history: [], prescriptions: [] });
   });
 
   app.post(
@@ -555,6 +561,7 @@ export default function registerWebRoutes(app: Express): void {
           order: null,
           items: [],
           history: [],
+          prescriptions: [],
         });
       }
     }),

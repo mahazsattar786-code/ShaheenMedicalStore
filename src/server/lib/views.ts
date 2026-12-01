@@ -11,6 +11,8 @@ export function configureViews(app: Express): void {
   app.set('view engine', 'ejs');
   app.set('views', env.paths.views);
   app.engine('ejs', require('ejs').__express);
+  // Express 4 render options: pages opt into a layout by name.
+  app.locals.layout = 'layouts/main';
   app.locals.icon = icon;
   app.locals.storeName = env.store.name;
   app.locals.baseUrl = env.publicBaseUrl;

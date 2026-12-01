@@ -1,0 +1,63 @@
+<div class="space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-[19px] font-semibold tracking-[-0.02em] text-ink">Orders</h1>
+      <p class="mt-0.5 text-[12px] text-muted"><%= total %> order<%= total === 1 ? '' : 's' %><%= status !== 'all' ? ` · ${labels[status] || status}` : '' %></p>
+    </div>
+    <form method="get" action="/admin/orders" class="flex items-center gap-2">
+      <input type="hidden" name="status" value="<%= status %>" />
+      <input type="search" name="q" value="<%= q || '' %>" placeholder="Order no. / name / phone" class="field !w-56 !py-2 text-[12.5px]" aria-label="Search orders" />
+      <button type="submit" class="btn-ghost !px-3 !py-2 text-[12.5px]">Search</button>
+    </form>
+  </div>
+
+  <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+    <a href="/admin/orders?status=all" class="chip !py-1.5 !text-[11.5px] shrink-0 <%= status === 'all' ? 'chip-active' : '' %>">All</a>
+    <% statuses.forEach(function (s) { %>
+      <a href="/admin/orders?status=<%= s %>" class="chip !py-1.5 !text-[11.5px] shrink-0 <%= status === s ? 'chip-active' : '' %>"><%= labels[s] %></a>
+    <% }); %>
+  </div>
+
+  <div class="card-flat overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="table-base">
+        <thead>
+          <tr>
+            <th class="px-4">Order</th><th>Customer</th><th>Placed</th>
+            <th>Items</th><th>Payment</th><th>Status</th><th class="px-4 text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% rows.forEach(function (o) { %>
+            <tr class="hover:bg-off-white/60">
+              <td class="px-4">
+                <a href="/admin/orders/<%= o.id %>" class="font-semibold text-ink hover:text-brand"><%= o.order_number %></a>
+              </td>
+              <td>
+                <span class="block text-[13px] text-ink"><%= o.customer_name %></span>
+                <span class="block text-[11px] text-muted"><%= o.customer_phone %> · <%= o.city %></span>
+              </td>
+              <td class="text-[12px] text-muted"><%= formatDate(o.placed_at) %></td>
+              <td class="text-[12.5px]"><%= o.item_count %></td>
+              <td><span class="pill pill-neutral !text-[10.5px]"><%= o.payment_method === 'cod' ? 'COD' : o.payment_method %></span></td>
+              <td>
+                <span class="pill <%= o.status === 'delivered' ? 'pill-ok' : o.status === 'cancelled' ? 'pill-out' : o.status === 'prescription_review' ? 'pill-warn' : 'pill-neutral' %>"><%= labels[o.status] %></span>
+              </td>
+              <td class="px-4 text-right font-semibold"><%= formatPKR(o.total) %></td>
+            </tr>
+          <% }); %>
+          <% if (!rows.length) { %><tr><td colspan="7" class="px-4 py-10 text-center text-muted">No orders match this view.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <% if (pages > 1) { %>
+    <nav class="flex items-center justify-center gap-1.5" aria-label="Pagination">
+      <% for (let i = 1; i <= pages; i++) { %>
+        <a href="/admin/orders?status=<%= status %><%= q ? `&q=${encodeURIComponent(q)}` : '' %>&page=<%= i %>"
+           class="inline-flex h-8 min-w-8 items-center justify-center rounded-btn border px-2 text-[12px] <%= i === page ? 'border-ink bg-ink text-white' : 'border-line text-ink hover:border-ink/30' %>"><%= i %></a>
+      <% } %>
+    </nav>
+  <% } %>
+</div>

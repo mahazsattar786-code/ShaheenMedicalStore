@@ -8,7 +8,7 @@ import connectPgSimple from 'connect-pg-simple';
 import { env } from './config';
 import { pool } from './db/pool';
 import { locals } from './middleware/locals';
-import { csrfProtection, csrfTokenExposer } from './middleware/csrf';
+import { csrfProtection, csrfTokenExposer, assertMultipartCsrf } from './middleware/csrf';
 import { notFound, errorHandler } from './middleware/error';
 import { getCartCount } from './services/cart';
 import { getWishlistCount } from './services/wishlist';
@@ -99,21 +99,21 @@ export function createApp(): Express {
   // Rate limits
   const generalLimiter = rateLimit({
     windowMs: 60_000,
-    limit: 240,
+    limit: env.rateLimit.general,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     skip: (req) => req.path.startsWith('/assets'),
   });
   const authLimiter = rateLimit({
     windowMs: 15 * 60_000,
-    limit: 20,
+    limit: env.rateLimit.auth,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     message: 'Too many attempts. Please wait a few minutes and try again.',
   });
   const writeLimiter = rateLimit({
     windowMs: 60_000,
-    limit: 90,
+    limit: env.rateLimit.write,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
   });
@@ -127,6 +127,9 @@ export function createApp(): Express {
   registerWebRoutes(app);
   registerApiRoutes(app);
   registerAdminRoutes(app);
+
+  // Any multipart write that skipped per-route verification is rejected here.
+  app.use(assertMultipartCsrf);
 
   app.use(notFound);
   app.use(errorHandler);

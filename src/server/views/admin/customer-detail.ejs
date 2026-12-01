@@ -1,0 +1,48 @@
+<div class="space-y-4">
+  <a href="/admin/customers" class="text-[11.5px] font-medium text-muted hover:text-ink">← Customers</a>
+
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-[320px_1fr]">
+    <aside class="card-flat h-fit p-4">
+      <div class="flex items-center gap-3">
+        <span class="flex h-11 w-11 items-center justify-center rounded-full bg-mint text-[15px] font-semibold text-ink"><%= customer.full_name.slice(0,1).toUpperCase() %></span>
+        <div class="min-w-0">
+          <p class="truncate text-[14px] font-semibold text-ink"><%= customer.full_name %></p>
+          <p class="truncate text-[11.5px] text-muted"><%= customer.email %></p>
+        </div>
+      </div>
+      <dl class="mt-4 space-y-2 text-[12px]">
+        <div class="flex justify-between"><dt class="text-muted">Phone</dt><dd class="text-ink"><%= customer.phone || '—' %></dd></div>
+        <div class="flex justify-between"><dt class="text-muted">Joined</dt><dd class="text-ink"><%= formatDate(customer.created_at) %></dd></div>
+        <div class="flex justify-between"><dt class="text-muted">Last sign-in</dt><dd class="text-ink"><%= customer.last_login_at ? formatDate(customer.last_login_at) : '—' %></dd></div>
+        <div class="flex justify-between"><dt class="text-muted">Orders</dt><dd class="text-ink"><%= orders.length %></dd></div>
+        <div class="flex justify-between"><dt class="text-muted">Lifetime value</dt><dd class="font-semibold text-ink"><%= formatPKR(orders.filter(function(o){return o.status !== 'cancelled';}).reduce(function(s,o){return s + Number(o.total);}, 0)) %></dd></div>
+      </dl>
+      <form method="post" action="/admin/customers/<%= customer.id %>/toggle" class="mt-4">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="active" value="<%= !customer.is_active %>" />
+        <button type="submit" class="btn-ghost btn-block !py-2 text-[12px]"><%= customer.is_active ? 'Disable account' : 'Re-enable account' %></button>
+      </form>
+      <p class="mt-2 text-[10.5px] leading-relaxed text-muted">Disabled accounts cannot sign in; order history is retained.</p>
+    </aside>
+
+    <section class="card-flat overflow-hidden">
+      <div class="border-b border-line px-4 py-3"><h2 class="text-[13px] font-semibold text-ink">Order history</h2></div>
+      <div class="overflow-x-auto">
+        <table class="table-base">
+          <thead><tr><th class="px-4">Order</th><th>Placed</th><th>Status</th><th class="px-4 text-right">Total</th></tr></thead>
+          <tbody>
+            <% orders.forEach(function (o) { %>
+              <tr>
+                <td class="px-4"><a href="/admin/orders/<%= o.id %>" class="text-[12.5px] font-medium text-ink hover:text-brand"><%= o.order_number %></a></td>
+                <td class="text-[11.5px] text-muted"><%= formatDate(o.placed_at) %></td>
+                <td><span class="pill <%= o.status === 'delivered' ? 'pill-ok' : o.status === 'cancelled' ? 'pill-out' : 'pill-neutral' %>"><%= ORDER_STATUS_LABELS[o.status] %></span></td>
+                <td class="px-4 text-right text-[12.5px] font-semibold"><%= formatPKR(o.total) %></td>
+              </tr>
+            <% }); %>
+            <% if (!orders.length) { %><tr><td colspan="4" class="px-4 py-8 text-center text-muted">This customer has not ordered yet.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>

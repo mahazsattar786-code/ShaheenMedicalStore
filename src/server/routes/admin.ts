@@ -7,6 +7,7 @@ import { HttpError } from '../middleware/error';
 import { env } from '../config';
 import { many, one, query } from '../db/pool';
 import { productImageUpload } from '../middleware/upload';
+import { verifyMultipartCsrf } from '../middleware/csrf';
 import { ORDER_STATUSES, ORDER_STATUS_LABELS, type OrderStatus } from '../../shared/types';
 import { getCategoryTree } from '../services/catalog';
 import {
@@ -28,9 +29,13 @@ const wrap =
 
 function render(res: Response, view: string, data: Record<string, unknown> = {}): void {
   data.adminNav = adminNav(res.req.path);
-  res.render(view, data, (err, html) => {
+  res.render(view, data, (err, body) => {
     if (err) throw err;
-    res.send(html);
+    const layout = view.startsWith('admin/') ? 'layouts/admin' : 'layouts/main';
+    res.render(layout, { ...data, body }, (layoutErr, html) => {
+      if (layoutErr) throw layoutErr;
+      res.send(html);
+    });
   });
 }
 
@@ -185,7 +190,10 @@ export default function registerAdminRoutes(app: Express): void {
       const decision = req.body.decision === 'approved' ? 'approved' : 'rejected';
       await reviewPrescription(Number(req.params.id), decision, String(req.body.note ?? '').slice(0, 1000), req.session.user!.id);
       res.locals.flash('success', decision === 'approved' ? 'Prescription approved.' : 'Prescription rejected.');
-      res.redirect(req.body.returnTo || '/admin/prescriptions');
+      const target = typeof req.body.returnTo === 'string' && req.body.returnTo.startsWith('/')
+        ? req.body.returnTo
+        : '/admin/prescriptions';
+      res.redirect(target);
     }),
   );
 
@@ -220,6 +228,7 @@ export default function registerAdminRoutes(app: Express): void {
   app.post(
     '/admin/products/new',
     productImageUpload.single('image'),
+    verifyMultipartCsrf,
     wrap(async (req, res) => {
       const categories = await adminListCategories();
       const brands = await adminListBrands();
@@ -273,6 +282,7 @@ export default function registerAdminRoutes(app: Express): void {
   app.post(
     '/admin/products/:id/edit',
     productImageUpload.single('image'),
+    verifyMultipartCsrf,
     wrap(async (req, res) => {
       const id = Number(req.params.id);
       try {

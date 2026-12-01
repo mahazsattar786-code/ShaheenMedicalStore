@@ -1,0 +1,39 @@
+<div class="space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-[19px] font-semibold tracking-[-0.02em] text-ink">Customers</h1>
+      <p class="mt-0.5 text-[12px] text-muted"><%= customers.length %> registered customer<%= customers.length === 1 ? '' : 's' %></p>
+    </div>
+    <form method="get" action="/admin/customers" class="flex items-center gap-2">
+      <input type="search" name="q" value="<%= q || '' %>" placeholder="Name, email or phone" class="field !w-52 !py-2 text-[12.5px]" aria-label="Search customers" />
+      <button type="submit" class="btn-ghost !px-3 !py-2 text-[12.5px]">Search</button>
+    </form>
+  </div>
+
+  <div class="card-flat overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="table-base">
+        <thead><tr><th class="px-4">Customer</th><th>Contact</th><th class="text-center">Orders</th><th class="text-right">Lifetime value</th><th>Joined</th><th class="text-center">Status</th><th class="px-4"></th></tr></thead>
+        <tbody>
+          <% customers.forEach(function (c) { %>
+            <tr class="hover:bg-off-white/60">
+              <td class="px-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="flex h-7 w-7 items-center justify-center rounded-full bg-mint text-[11px] font-semibold text-ink"><%= c.full_name.slice(0,1).toUpperCase() %></span>
+                  <span class="text-[13px] font-medium text-ink"><%= c.full_name %></span>
+                </div>
+              </td>
+              <td class="text-[11.5px] text-muted"><span class="block"><%= c.email %></span><span class="block"><%= c.phone || '—' %></span></td>
+              <td class="text-center text-[12.5px]"><%= c.order_count %></td>
+              <td class="text-right text-[12.5px] font-semibold"><%= formatPKR(c.lifetime_value) %></td>
+              <td class="text-[11.5px] text-muted"><%= formatDate(c.created_at) %></td>
+              <td class="text-center"><span class="pill <%= c.is_active ? 'pill-ok' : 'pill-neutral' %>"><%= c.is_active ? 'Active' : 'Disabled' %></span></td>
+              <td class="px-4 text-right"><a href="/admin/customers/<%= c.id %>" class="text-[11.5px] font-medium text-brand hover:text-brand-strong">View</a></td>
+            </tr>
+          <% }); %>
+          <% if (!customers.length) { %><tr><td colspan="7" class="px-4 py-10 text-center text-muted">No customers found.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

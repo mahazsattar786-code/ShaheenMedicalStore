@@ -1,0 +1,87 @@
+<div class="space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-[19px] font-semibold tracking-[-0.02em] text-ink">Products</h1>
+      <p class="mt-0.5 text-[12px] text-muted"><%= total %> product<%= total === 1 ? '' : 's' %><%= lowStock ? ' · low stock only' : '' %></p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <form method="get" action="/admin/products" class="flex items-center gap-2">
+        <% if (lowStock) { %><input type="hidden" name="low_stock" value="1" /><% } %>
+        <input type="search" name="q" value="<%= q || '' %>" placeholder="Name or SKU" class="field !w-44 !py-2 text-[12.5px]" aria-label="Search products" />
+        <button type="submit" class="btn-ghost !px-3 !py-2 text-[12.5px]">Search</button>
+      </form>
+      <a href="/admin/products<%= lowStock ? '' : '?low_stock=1' %>" class="btn-ghost !px-3 !py-2 text-[12.5px] <%= lowStock ? '!border-brand !text-brand' : '' %>">Low stock</a>
+      <a href="/admin/products/new" class="btn-primary !px-3.5 !py-2 text-[12.5px]"><%- icon('plus','h-3.5 w-3.5') %> New product</a>
+    </div>
+  </div>
+
+  <div class="card-flat overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="table-base">
+        <thead>
+          <tr>
+            <th class="px-4">Product</th><th>Category</th><th class="text-right">Price</th>
+            <th class="text-center">Stock</th><th class="text-center">Rx</th><th class="text-center">Live</th><th class="px-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% rows.forEach(function (p) { %>
+            <tr class="hover:bg-off-white/60">
+              <td class="px-4">
+                <div class="flex items-center gap-2.5">
+                  <img src="<%= p.image || '/assets/images/products/placeholder.svg' %>" alt="" class="h-9 w-9 rounded-md border border-line bg-white object-contain" loading="lazy" />
+                  <div class="min-w-0">
+                    <a href="/admin/products/<%= p.id %>/edit" class="block max-w-[280px] truncate text-[13px] font-medium text-ink hover:text-brand"><%= p.name %></a>
+                    <span class="block text-[11px] text-muted"><%= p.sku %> · <%= p.pack_size %></span>
+                  </div>
+                </div>
+              </td>
+              <td class="text-[12px] text-muted"><%= p.category_name %></td>
+              <td class="text-right">
+                <% if (p.discount_price) { %>
+                  <span class="block text-[13px] font-semibold text-brand"><%= formatPKR(p.discount_price) %></span>
+                  <span class="block text-[10.5px] text-muted line-through"><%= formatPKR(p.price) %></span>
+                <% } else { %>
+                  <span class="text-[13px] font-semibold text-ink"><%= formatPKR(p.price) %></span>
+                <% } %>
+              </td>
+              <td class="text-center">
+                <span class="pill <%= p.stock_quantity === 0 ? 'pill-out' : p.stock_quantity <= p.low_stock_threshold ? 'pill-warn' : 'pill-ok' %>"><%= p.stock_quantity %></span>
+              </td>
+              <td class="text-center text-[11.5px]"><%= p.requires_prescription ? 'Rx' : '—' %></td>
+              <td class="text-center">
+                <span class="inline-block h-2 w-2 rounded-full <%= p.is_active ? 'bg-ok' : 'bg-line' %>" title="<%= p.is_active ? 'Active' : 'Hidden' %>"></span>
+              </td>
+              <td class="px-4 text-right">
+                <div class="inline-flex items-center gap-1.5">
+                  <a href="/product/<%= p.slug %>" target="_blank" rel="noopener" class="inline-flex h-7 w-7 items-center justify-center rounded-btn border border-line text-muted hover:text-ink" title="View on storefront"><%- icon('external-link','h-3.5 w-3.5') %></a>
+                  <a href="/admin/products/<%= p.id %>/edit" class="inline-flex h-7 w-7 items-center justify-center rounded-btn border border-line text-muted hover:text-ink" title="Edit"><%- icon('pencil','h-3.5 w-3.5') %></a>
+                  <form method="post" action="/admin/products/<%= p.id %>/toggle">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <input type="hidden" name="active" value="<%= !p.is_active %>" />
+                    <input type="hidden" name="returnTo" value="/admin/products" />
+                    <button type="submit" class="inline-flex h-7 w-7 items-center justify-center rounded-btn border border-line text-muted hover:border-brand hover:text-brand" title="<%= p.is_active ? 'Deactivate' : 'Activate' %>">
+                      <%- icon(p.is_active ? 'eye-off' : 'eye','h-3.5 w-3.5') %>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+          <% if (!rows.length) { %><tr><td colspan="7" class="px-4 py-10 text-center text-muted">No products found.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <% if (pages > 1) { %>
+    <nav class="flex items-center justify-center gap-1.5" aria-label="Pagination">
+      <% for (let i = 1; i <= pages; i++) { %>
+        <a href="/admin/products?page=<%= i %><%= q ? `&q=${encodeURIComponent(q)}` : '' %><%= lowStock ? '&low_stock=1' : '' %>"
+           class="inline-flex h-8 min-w-8 items-center justify-center rounded-btn border px-2 text-[12px] <%= i === page ? 'border-ink bg-ink text-white' : 'border-line text-ink hover:border-ink/30' %>"><%= i %></a>
+      <% } %>
+    </nav>
+  <% } %>
+
+  <p class="text-[11px] text-muted">Deleting is avoided by design: deactivating keeps historical orders and stock movements intact.</p>
+</div>

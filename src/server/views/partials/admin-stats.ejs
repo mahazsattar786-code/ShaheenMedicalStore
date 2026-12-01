@@ -1,9 +1,10 @@
 <%
-  // Small reusable stat tile: value + label + optional hint
-  const tone = typeof tone === 'undefined' ? 'default' : tone;
+  // Small reusable stat tile: value + label + optional hint + tone
+  // (`typeof` guard avoids the self-referential const TDZ when tone is omitted)
+  const tileTone = typeof tone !== 'undefined' ? tone : 'default';
 %>
 <div class="card-flat p-4">
   <p class="text-[11px] font-bold uppercase tracking-[0.1em] text-muted"><%= label %></p>
-  <p class="mt-2 text-[22px] font-semibold leading-none tracking-[-0.02em] <%= tone === 'brand' ? 'text-brand' : tone === 'warn' ? 'text-warn' : 'text-ink' %>"><%= value %></p>
+  <p class="mt-2 text-[22px] font-semibold leading-none tracking-[-0.02em] <%= tileTone === 'brand' ? 'text-brand' : tileTone === 'warn' ? 'text-warn' : 'text-ink' %>"><%= value %></p>
   <% if (typeof hint !== 'undefined' && hint) { %><p class="mt-1.5 text-[11.5px] text-muted"><%= hint %></p><% } %>
 </div>

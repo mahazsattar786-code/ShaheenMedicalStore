@@ -1,0 +1,74 @@
+<div class="space-y-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-[19px] font-semibold tracking-[-0.02em] text-ink">Inventory</h1>
+      <p class="mt-0.5 text-[12px] text-muted">Stock is authoritative in PostgreSQL — every sale and adjustment is journalled.</p>
+    </div>
+    <a href="/admin/products?low_stock=1" class="btn-ghost !px-3 !py-2 text-[12px]">Manage low stock</a>
+  </div>
+
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <%- include('../partials/admin-stats', { label: 'Active products', value: totals.products, hint: 'currently sellable' }) %>
+    <%- include('../partials/admin-stats', { label: 'Units in stock', value: totals.units, hint: 'across all categories' }) %>
+    <%- include('../partials/admin-stats', { label: 'Stock value', value: formatPKR(totals.value), hint: 'at current selling price', tone: 'brand' }) %>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+    <section class="card-flat overflow-hidden">
+      <div class="border-b border-line px-4 py-3">
+        <h2 class="text-[13px] font-semibold text-ink">Low stock alerts</h2>
+        <p class="mt-0.5 text-[11px] text-muted">At or below the configured threshold — admin notifications are created for these.</p>
+      </div>
+      <div class="max-h-[420px] overflow-y-auto">
+        <table class="table-base">
+          <thead><tr><th class="px-4">Product</th><th class="text-center">Stock</th><th class="text-center">Threshold</th><th class="px-4 text-right">Restock</th></tr></thead>
+          <tbody>
+            <% low.forEach(function (p) { %>
+              <tr>
+                <td class="px-4">
+                  <a href="/admin/products/<%= p.id %>/edit" class="text-[12.5px] font-medium text-ink hover:text-brand"><%= p.name %></a>
+                  <span class="block text-[11px] text-muted"><%= p.sku %> · <%= p.category_name %></span>
+                </td>
+                <td class="text-center"><span class="pill <%= p.stock_quantity === 0 ? 'pill-out' : 'pill-warn' %>"><%= p.stock_quantity %></span></td>
+                <td class="text-center text-[12px] text-muted"><%= p.low_stock_threshold %></td>
+                <td class="px-4 text-right">
+                  <form method="post" action="/admin/products/<%= p.id %>/stock" class="inline-flex items-center gap-1">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <input type="hidden" name="reason" value="restock" />
+                    <input type="hidden" name="returnTo" value="/admin/inventory" />
+                    <input name="quantity" type="number" min="0" required value="<%= p.stock_quantity + 50 %>" class="field !w-[74px] !py-1 text-[11.5px]" aria-label="New quantity" />
+                    <button type="submit" class="btn-ghost !px-2 !py-1 text-[11px]">Save</button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+            <% if (!low.length) { %><tr><td colspan="4" class="px-4 py-8 text-center text-muted">No products are below their threshold.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card-flat overflow-hidden">
+      <div class="border-b border-line px-4 py-3">
+        <h2 class="text-[13px] font-semibold text-ink">Stock movement history</h2>
+        <p class="mt-0.5 text-[11px] text-muted">Latest 60 movements — sales, restocks, returns and adjustments.</p>
+      </div>
+      <div class="max-h-[420px] overflow-y-auto">
+        <table class="table-base">
+          <thead><tr><th class="px-4">Product</th><th class="text-center">Change</th><th>Reason</th><th>When</th></tr></thead>
+          <tbody>
+            <% movements.forEach(function (m) { %>
+              <tr>
+                <td class="px-4"><span class="block max-w-[220px] truncate text-[12px] text-ink"><%= m.product_name %></span><span class="block text-[10.5px] text-muted"><%= m.sku %></span></td>
+                <td class="text-center"><span class="text-[12px] font-semibold <%= Number(m.change_qty) > 0 ? 'text-ok' : 'text-brand' %>"><%= Number(m.change_qty) > 0 ? '+' : '' %><%= m.change_qty %></span></td>
+                <td class="text-[11.5px] text-muted"><%= m.reason %><% if (m.reference && m.reference !== 'ADMIN') { %> · <%= m.reference %><% } %></td>
+                <td class="text-[11px] text-muted"><%= formatDateTime(m.created_at) %></td>
+              </tr>
+            <% }); %>
+            <% if (!movements.length) { %><tr><td colspan="4" class="px-4 py-8 text-center text-muted">No movements recorded yet.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
