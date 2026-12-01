@@ -3,7 +3,10 @@ on:
   workflow_dispatch:
   push:
     branches: ['**']
-    paths: ['.github/workflows/capture.yml']
+    paths:
+      - '.github/workflows/capture.yml'
+      - 'src/**'
+      - 'scripts/capture-screenshots.mjs'
 
 permissions:
   contents: write
