@@ -45,23 +45,23 @@
 
 <!-- ═══════════ ABOUT BAND — off-white, heading left / copy right ═══════════ -->
 <section class="bg-off-white">
-  <div class="shell grid grid-cols-1 gap-6 py-11 md:grid-cols-[0.72fr_1.28fr] md:items-start md:gap-14 md:py-[58px]">
+  <div class="shell grid grid-cols-1 gap-6 py-11 md:grid-cols-[0.76fr_1.24fr] md:items-start md:gap-14 md:py-[60px]">
     <div>
       <p class="eyebrow">A little about us</p>
-      <h2 class="mt-4 max-w-[360px] text-[26px] font-medium leading-[1.16] tracking-[-0.025em] text-ink sm:text-[32px]">
+      <h2 class="mt-4 max-w-[430px] text-[27px] font-medium leading-[1.15] tracking-[-0.025em] text-ink sm:text-[34px]">
         Your local stop<br class="hidden sm:block" />
         for everyday care.
       </h2>
     </div>
     <div class="md:pt-2">
-      <p class="max-w-[540px] text-[15px] leading-[1.6] text-ink">
+      <p class="max-w-[600px] text-[16px] leading-[1.62] text-ink">
         Welcome to <%= storeName %>. We’re here to help you find the medicines and health essentials you need.
       </p>
-      <p class="mt-3 max-w-[540px] text-[13.5px] leading-[1.6] text-muted">
+      <p class="mt-3.5 max-w-[600px] text-[14.5px] leading-[1.6] text-muted">
         [Imported Items, Reasonable Prices, Friendly Staff, Local Delivery In Shinkiari]
       </p>
       <div class="mt-5 flex flex-wrap items-center gap-3">
-        <a href="/about" class="btn-ghost h-[38px] !text-[12.5px]">Why customers visit us</a>
+        <a href="/about" class="btn-ghost h-[40px] !text-[13px]">Why customers visit us</a>
         <a href="/products" class="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-brand hover:text-brand-strong">
           Browse the catalogue <%- icon('arrow-right','h-4 w-4') %>
         </a>
@@ -82,7 +82,7 @@
     </p>
 
     <!-- Category shortcuts (filters the catalogue) -->
-    <div class="mt-6 flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+    <div class="mt-6 flex flex-wrap gap-2 pb-1">
       <a href="/products" class="chip chip-active shrink-0">All products</a>
       <% categories.forEach(function (c) { %>
         <a href="/category/<%= c.slug %>" class="chip shrink-0">

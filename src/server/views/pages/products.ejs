@@ -38,7 +38,7 @@
     </div>
 
     <!-- Category chips -->
-    <div class="mt-6 flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+    <div class="mt-6 flex flex-wrap gap-2 pb-1">
       <a href="/products<%= filters.sort && filters.sort !== 'popular' ? `?sort=${filters.sort}` : '' %>" class="chip shrink-0 <%= !filters.category ? 'chip-active' : '' %>">All products</a>
       <% categories.forEach(function (c) { %>
         <a href="/products?category=<%= c.slug %><%= filters.sort && filters.sort !== 'popular' ? `&sort=${filters.sort}` : '' %>"
