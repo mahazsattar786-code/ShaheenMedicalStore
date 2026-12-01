@@ -40,7 +40,7 @@
       <% } %>
 
       <!-- The reference's red CTA -->
-      <a href="/contact" class="btn-primary !px-[16px] !py-[11px] text-[12.5px] sm:!px-[22px] sm:text-[13.5px]">Contact the store</a>
+      <a href="/contact" class="btn-primary hidden whitespace-nowrap !px-[16px] !py-[11px] text-[12.5px] sm:inline-flex sm:!px-[22px] sm:text-[13.5px]">Contact the store</a>
 
       <!-- Mobile menu -->
       <button type="button" id="mobile-menu-toggle" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink hover:bg-off-white md:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
@@ -52,6 +52,7 @@
   <!-- Mobile navigation panel -->
   <div id="mobile-menu" class="hidden border-t border-line bg-white md:hidden">
     <nav class="shell flex flex-col py-3" aria-label="Mobile">
+      <a href="/contact" class="mb-2 mt-1 inline-flex items-center justify-center rounded-btn bg-brand-strong px-4 py-2.5 text-[13px] font-semibold text-white">Contact the store</a>
       <a href="/products" class="border-b border-line/60 py-3 text-[14px] text-ink">Products</a>
       <a href="/about" class="border-b border-line/60 py-3 text-[14px] text-ink">About us</a>
       <a href="/contact" class="border-b border-line/60 py-3 text-[14px] text-ink">Contact</a>
