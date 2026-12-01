@@ -44,6 +44,7 @@ jobs:
       - run: node dist/server/index.js > server.log 2>&1 & sleep 5 && SMOKE_RESET=1 node scripts/smoke-test.mjs
         timeout-minutes: 12
       - run: node scripts/capture-screenshots.mjs || (tail -60 server.log; exit 1)
+      - run: node scripts/capture-contact-sheet.mjs
         timeout-minutes: 10
       - run: |
           git config user.name "screenshot-bot"

@@ -25,7 +25,7 @@ module.exports = {
       fontFamily: {
         sans: ['Poppins', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
-      maxWidth: { shell: '1232px' },
+      maxWidth: { shell: '1280px' },
       borderRadius: { card: '16px', btn: '8px' },
       boxShadow: {
         card: '0 1px 2px rgba(20,62,57,0.04), 0 12px 32px -12px rgba(20,62,57,0.10)',
