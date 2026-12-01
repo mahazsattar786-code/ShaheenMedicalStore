@@ -2,6 +2,7 @@
  * Visual QA helper — renders key pages with Playwright and writes PNGs to
  * docs/screenshots/. Run in CI (or locally with `npx playwright install`).
  */
+// Playwright is installed in CI only (npm i --no-save playwright).
 import { chromium } from 'playwright';
 import path from 'node:path';
 import fs from 'node:fs';
