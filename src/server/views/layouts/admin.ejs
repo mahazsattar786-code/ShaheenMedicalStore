@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= pageTitle %></title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preload" href="/assets/fonts/poppins-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/css/app.css" />
+  <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml" />
+</head>
+<body class="min-h-screen bg-off-white">
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside data-admin-nav class="fixed inset-y-0 left-0 z-30 hidden w-[232px] flex-col border-r border-line bg-white lg:static lg:flex">
+      <div class="flex h-[68px] items-center border-b border-line px-5">
+        <a href="/admin" class="text-[15px] font-semibold tracking-[-0.01em] text-ink">Shaheen <span class="font-normal text-muted">admin</span></a>
+      </div>
+      <nav class="flex-1 space-y-0.5 overflow-y-auto p-3">
+        <% adminNav.forEach(function (item) { %>
+          <a href="<%= item.href %>" class="flex items-center gap-2.5 rounded-btn px-3 py-2 text-[13px] font-medium <%= item.active ? 'bg-ink text-white' : 'text-ink-soft hover:bg-off-white hover:text-ink' %>">
+            <%- icon(item.icon, 'h-4 w-4') %>
+            <%= item.label %>
+          </a>
+        <% }); %>
+      </nav>
+      <div class="border-t border-line p-3">
+        <a href="/admin/settings" class="flex items-center gap-2.5 rounded-btn px-3 py-2 text-[13px] font-medium text-ink-soft hover:bg-off-white hover:text-ink">
+          <%- icon('settings','h-4 w-4') %> Settings
+        </a>
+        <a href="/" class="flex items-center gap-2.5 rounded-btn px-3 py-2 text-[13px] font-medium text-ink-soft hover:bg-off-white hover:text-ink">
+          <%- icon('external-link','h-4 w-4') %> View storefront
+        </a>
+        <form method="post" action="/logout" class="mt-1">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <button type="submit" class="flex w-full items-center gap-2.5 rounded-btn px-3 py-2 text-[13px] font-medium text-brand hover:bg-[#FDF2F2]">
+            <%- icon('log-out','h-4 w-4') %> Sign out
+          </button>
+        </form>
+        <p class="mt-3 truncate px-3 text-[11px] text-muted"><%= user ? user.email : '' %></p>
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header class="sticky top-0 z-20 flex h-[68px] items-center justify-between gap-4 border-b border-line bg-white px-4 sm:px-6">
+        <div class="flex items-center gap-3">
+          <button type="button" data-admin-nav-toggle class="inline-flex h-9 w-9 items-center justify-center rounded-btn border border-line text-ink lg:hidden" aria-label="Toggle navigation">
+            <%- icon('menu','h-5 w-5') %>
+          </button>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">Administration</p>
+            <p class="text-[14px] font-semibold text-ink"><%= pageTitle.replace(' — admin','') %></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="/admin/orders?status=pending" class="hidden items-center gap-1.5 rounded-btn border border-line px-3 py-2 text-[12px] font-medium text-ink hover:bg-off-white sm:inline-flex">
+            <%- icon('package','h-3.5 w-3.5') %> Pending orders
+          </a>
+          <a href="/admin/products/new" class="btn-primary !px-3.5 !py-2 text-[12px]">
+            <%- icon('plus','h-3.5 w-3.5') %> New product
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6 lg:p-7">
+        <%- body %>
+      </main>
+    </div>
+  </div>
+  <%- include('../partials/flash') %>
+  <script src="/assets/js/app.js" type="module"></script>
+</body>
+</html>

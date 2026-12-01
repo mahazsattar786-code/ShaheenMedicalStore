@@ -1,0 +1,153 @@
+<!-- ═══════════ HERO BAND — mint, two columns, white info card ═══════════ -->
+<section class="bg-mint">
+  <div class="shell grid grid-cols-1 items-center gap-10 py-14 lg:grid-cols-[1.18fr_0.82fr] lg:gap-8 lg:py-16 xl:py-[78px]">
+    <div class="max-w-[560px]">
+      <p class="eyebrow">Your neighbourhood medical store</p>
+      <h1 class="h1-hero mt-5 text-balance">
+        Everyday care.<br />
+        Close to home.
+      </h1>
+      <p class="body-lead mt-6 max-w-[520px]">
+        Medicines, personal care, and everyday health essentials—all in one familiar place.
+      </p>
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a href="/products" class="btn-brand h-[44px] px-[22px]">Explore products</a>
+        <a href="/contact" class="btn-outline h-[44px] px-[22px]">Visit our store</a>
+      </div>
+
+      <ul class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-[12.5px] text-ink-soft">
+        <li class="inline-flex items-center gap-1.5"><%- icon('shield-check','h-[15px] w-[15px] text-green-label') %> Genuine products</li>
+        <li class="inline-flex items-center gap-1.5"><%- icon('truck','h-[15px] w-[15px] text-green-label') %> Local delivery</li>
+        <li class="inline-flex items-center gap-1.5"><%- icon('clock','h-[15px] w-[15px] text-green-label') %> Open 7 days</li>
+      </ul>
+    </div>
+
+    <!-- The reference's white “find an essential” card -->
+    <aside class="card w-full max-w-[430px] justify-self-start p-7 shadow-card lg:justify-self-end lg:p-7">
+      <p class="eyebrow-sm">Let’s help you find it</p>
+      <h2 class="h3-card mt-4">Looking for a<br />health essential?</h2>
+      <p class="mt-4 text-[14.5px] leading-[1.7] text-muted">
+        Contact the store to check product availability before you visit.
+      </p>
+      <a href="tel:<%= store.phone %>" class="mt-5 inline-block text-[15.5px] font-semibold tracking-tight text-brand hover:text-brand-strong">[<%= store.phone %>]</a>
+      <p class="mt-5 text-[12.5px] text-muted">Store hours: [<%= store.hours %>]</p>
+      <div class="mt-5 flex items-center gap-2 border-t border-line pt-4">
+        <a href="<%= config.whatsappLink %>" target="_blank" rel="noopener noreferrer" class="btn-ghost h-9 !border-line text-[12px]">
+          <%- icon('message-circle','h-[14px] w-[14px]') %> WhatsApp
+        </a>
+        <a href="/search" class="btn-ghost h-9 !border-line text-[12px]">
+          <%- icon('search','h-[14px] w-[14px]') %> Search catalogue
+        </a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ═══════════ ABOUT BAND — off-white, heading left / copy right ═══════════ -->
+<section class="bg-off-white">
+  <div class="shell grid grid-cols-1 gap-6 py-12 md:grid-cols-[0.82fr_1.18fr] md:items-start md:gap-12 md:py-[60px]">
+    <div>
+      <p class="eyebrow">A little about us</p>
+      <h2 class="h2-section mt-4 max-w-[380px] text-balance">
+        Your local stop<br class="hidden sm:block" />
+        for everyday care.
+      </h2>
+    </div>
+    <div class="md:pt-1">
+      <p class="max-w-[560px] text-[17px] leading-[1.65] text-ink">
+        Welcome to <%= storeName %>. We’re here to help you find the medicines and health essentials you need.
+      </p>
+      <p class="mt-4 max-w-[560px] text-[14.5px] leading-[1.7] text-muted">
+        [Imported Items, Reasonable Prices, Friendly Staff, Local Delivery In Shinkiari]
+      </p>
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a href="/about" class="btn-ghost h-[42px]">Why customers visit us</a>
+        <a href="/products" class="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-brand hover:text-brand-strong">
+          Browse the catalogue <%- icon('arrow-right','h-4 w-4') %>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ PRODUCTS — the reference's “Everyday essentials” list ═══════════ -->
+<section class="bg-white" id="products">
+  <div class="shell py-12 md:py-14">
+    <p class="eyebrow">Everyday essentials</p>
+    <h2 class="mt-3 text-[30px] font-bold leading-[1.12] tracking-[-0.03em] text-brand sm:text-[36px] lg:text-[40px]">
+      Basic products, easy to find
+    </h2>
+    <p class="mt-2.5 text-[13.5px] text-muted">
+      <%= productCount %> everyday products · Prices in PKR · Free delivery over <%= formatPKR(store.freeDeliveryThreshold) %>.
+    </p>
+
+    <!-- Category shortcuts (filters the catalogue) -->
+    <div class="mt-6 flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+      <a href="/products" class="chip chip-active shrink-0">All products</a>
+      <% categories.forEach(function (c) { %>
+        <a href="/category/<%= c.slug %>" class="chip shrink-0">
+          <%- icon(c.icon,'h-3.5 w-3.5 text-green-label') %>
+          <%= c.name %>
+        </a>
+      <% }); %>
+    </div>
+
+    <!-- Two-column product rows, exactly as captured -->
+    <div class="mt-6 grid gap-3 md:grid-cols-2 md:gap-x-4" data-home-products>
+      <% products.forEach(function (p) { %>
+        <%- include('../partials/product-row', { p: p }) %>
+      <% }); %>
+    </div>
+
+    <p class="mt-6 text-[13px] text-muted">
+      Prescription medicines require a valid prescription where applicable. Availability may vary.
+    </p>
+
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <a href="/products" class="btn-primary h-[44px]">View all products</a>
+      <a href="/products?sort=newest" class="btn-ghost h-[44px]">Recently added</a>
+      <a href="/products?sale=1" class="btn-ghost h-[44px]">Special offers</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CONTACT BAND — white, three label/value columns ═══════════ -->
+<section class="bg-white border-t border-line/70">
+  <div class="shell py-12 md:py-14">
+    <p class="eyebrow">We’re here to help</p>
+    <h2 class="mt-3 text-[30px] font-medium leading-[1.14] tracking-[-0.025em] text-ink sm:text-[38px]">Visit us or get in touch</h2>
+    <p class="mt-2.5 text-[14.5px] text-muted">Have a product question? Contact the store before making a trip.</p>
+
+    <div class="mt-9 grid grid-cols-1 gap-8 sm:grid-cols-2 md:mt-10 md:grid-cols-3 md:gap-10">
+      <div>
+        <p class="label-col">Store address</p>
+        <p class="mt-2.5 text-[14px] leading-[1.75] text-ink-soft">
+          [<%= store.address %>]<br />
+          [Shinkiari, Mansehra]
+        </p>
+      </div>
+      <div>
+        <p class="label-col">Contact details</p>
+        <p class="mt-2.5 text-[14px] leading-[1.75] text-ink-soft">
+          <a href="tel:<%= store.phone %>" class="hover:text-brand">[<%= store.phone %>]</a><br />
+          <a href="tel:<%= store.phoneAlt %>" class="hover:text-brand">[<%= store.phoneAlt %>]</a>
+        </p>
+      </div>
+      <div>
+        <p class="label-col">Opening hours</p>
+        <p class="mt-2.5 text-[14px] leading-[1.75] text-ink-soft">
+          [<%= store.hours %>]<br />
+          [Open All over the Week]
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-8 flex flex-wrap items-center gap-3">
+      <a href="<%= config.whatsappLink %>" target="_blank" rel="noopener noreferrer" class="btn-primary h-[42px]">
+        <%- icon('message-circle','h-4 w-4') %> WhatsApp support
+      </a>
+      <a href="/contact" class="btn-outline h-[42px]">Store details</a>
+      <a href="/track-order" class="btn-ghost h-[42px]">Track an order</a>
+    </div>
+  </div>
+</section>

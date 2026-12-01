@@ -1,0 +1,55 @@
+<%
+  // Row card from the reference product list: name + subtitle left, price right.
+  const st = stockState(p.stock, p.lowStockThreshold);
+  const hasDiscount = p.discountPrice !== null && p.discountPrice < p.price;
+%>
+<article class="product-row group">
+  <div class="flex min-w-0 items-center gap-3.5">
+    <a href="/product/<%= p.slug %>" class="relative shrink-0 overflow-hidden rounded-[10px] border border-line bg-white" tabindex="-1" aria-hidden="true">
+      <img src="<%= p.image || '/assets/images/products/placeholder.svg' %>" alt="<%= p.name %> — <%= p.packSize %>"
+           class="h-[54px] w-[54px] object-contain sm:h-[58px] sm:w-[58px]" loading="lazy" width="58" height="58" />
+    </a>
+    <div class="min-w-0">
+      <h3 class="truncate text-[15.5px] font-semibold leading-tight text-ink sm:text-[16.5px]">
+        <a href="/product/<%= p.slug %>" class="hover:text-brand"><%= p.name %></a>
+      </h3>
+      <p class="mt-1 truncate text-[12px] text-muted"><%= p.packSize %><% if (p.brandName) { %> · <%= p.brandName %><% } %></p>
+      <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+        <% if (st === 'out_of_stock') { %>
+          <span class="pill pill-out">Out of Stock</span>
+        <% } else if (st === 'low_stock') { %>
+          <span class="pill pill-warn">Low Stock</span>
+        <% } else { %>
+          <span class="pill pill-ok">In Stock</span>
+        <% } %>
+        <% if (p.requiresPrescription) { %>
+          <span class="pill pill-neutral"><%- icon('file-text','h-3 w-3') %> Rx</span>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex shrink-0 flex-col items-end gap-1.5">
+    <div class="text-right">
+      <% if (hasDiscount) { %>
+        <p class="text-[11px] font-normal text-muted line-through"><%= formatPKR(p.price) %></p>
+        <p class="price"><%= formatPKR(p.discountPrice) %></p>
+      <% } else { %>
+        <p class="price"><%= formatPKR(p.price) %></p>
+      <% } %>
+    </div>
+    <div class="flex items-center gap-1">
+      <form method="post" action="/cart/add" class="contents" data-add-to-cart>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="productId" value="<%= p.id %>" />
+        <input type="hidden" name="quantity" value="1" />
+        <button type="submit" class="inline-flex h-8 items-center gap-1.5 rounded-btn border border-line px-2.5 text-[11.5px] font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:opacity-40" <%= st === 'out_of_stock' ? 'disabled' : '' %> aria-label="Add <%= p.name %> to cart">
+          <%- icon('plus','h-3 w-3') %> Add
+        </button>
+      </form>
+      <button type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-btn border border-line text-muted transition-colors hover:border-brand hover:text-brand" data-wishlist-toggle data-product-id="<%= p.id %>" aria-label="Save <%= p.name %> to wishlist" aria-pressed="false">
+        <%- icon('heart','h-3.5 w-3.5') %>
+      </button>
+    </div>
+  </div>
+</article>

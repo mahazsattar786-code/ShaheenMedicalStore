@@ -1,0 +1,44 @@
+name: Visual QA screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+    paths: ['.github/workflows/capture.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: shaheen_medical
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/shaheen_medical
+      SESSION_SECRET: ci-only-session-secret-0123456789abcdef0123456789
+      NODE_ENV: development
+      PORT: 3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci || npm install
+      - run: npm run build
+      - run: node dist/server/db/migrate.js && node dist/server/db/seed.js
+      - run: npx playwright install --with-deps chromium
+        timeout-minutes: 15
+      - run: node dist/server/index.js & sleep 4 && node scripts/capture-screenshots.mjs
+        timeout-minutes: 10
+      - run: |
+          git config user.name "screenshot-bot"
+          git config user.email "screenshot-bot@users.noreply.github.com"
+          git add docs/screenshots
+          git commit -m "chore: visual QA screenshots" || echo "no changes"
+          git push || echo "push failed"

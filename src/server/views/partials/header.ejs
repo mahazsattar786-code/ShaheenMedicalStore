@@ -1,0 +1,72 @@
+<header class="sticky top-0 z-40 border-b border-line/70 bg-white">
+  <div class="shell flex h-[68px] items-center justify-between gap-6 lg:h-[74px]">
+    <!-- Wordmark — as in the reference: plain text logo, left aligned -->
+    <a href="/" class="shrink-0 text-[19px] font-medium tracking-[-0.02em] text-ink sm:text-[21px] lg:text-[23px]" aria-label="<%= config.storeName %> home">
+      <%= storeName %>
+    </a>
+
+    <!-- Primary navigation (desktop) -->
+    <nav class="hidden items-center gap-8 md:flex" aria-label="Primary">
+      <a href="/products" class="nav-link <%= currentPath.startsWith('/products') || currentPath.startsWith('/category') ? 'nav-link-active' : '' %>">Products</a>
+      <a href="/about" class="nav-link <%= currentPath === '/about' ? 'nav-link-active' : '' %>">About us</a>
+      <a href="/contact" class="nav-link <%= currentPath === '/contact' ? 'nav-link-active' : '' %>">Contact</a>
+    </nav>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Utility actions -->
+      <a href="/search" class="hidden h-9 w-9 items-center justify-center rounded-full text-ink hover:bg-off-white sm:inline-flex" aria-label="Search products">
+        <%- icon('search','h-[18px] w-[18px]') %>
+      </a>
+      <a href="/wishlist" class="relative hidden h-9 w-9 items-center justify-center rounded-full text-ink hover:bg-off-white sm:inline-flex" aria-label="Wishlist">
+        <%- icon('heart','h-[18px] w-[18px]') %>
+        <% if (wishlistCount > 0) { %>
+          <span class="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-ink px-1 text-[10px] font-semibold text-white"><%= wishlistCount %></span>
+        <% } %>
+      </a>
+      <a href="/cart" class="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-ink hover:bg-off-white" aria-label="Shopping cart">
+        <%- icon('shopping-cart','h-[18px] w-[18px]') %>
+        <% if (cartCount > 0) { %>
+          <span class="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-semibold text-white"><%= cartCount %></span>
+        <% } %>
+      </a>
+
+      <% if (user) { %>
+        <a href="<%= isAdmin ? '/admin' : '/account' %>" class="hidden h-9 items-center gap-2 rounded-full border border-line pl-1 pr-3 text-[12.5px] font-medium text-ink hover:border-ink/25 md:inline-flex">
+          <span class="flex h-7 w-7 items-center justify-center rounded-full bg-mint text-[11px] font-semibold text-ink"><%= user.fullName.slice(0,1).toUpperCase() %></span>
+          <span class="max-w-[92px] truncate"><%= user.fullName.split(' ')[0] %></span>
+        </a>
+      <% } else { %>
+        <a href="/login" class="hidden text-[13px] font-medium text-ink-soft hover:text-ink md:inline-flex">Sign in</a>
+      <% } %>
+
+      <!-- The reference's red CTA -->
+      <a href="/contact" class="btn-primary !px-[16px] !py-[11px] text-[12.5px] sm:!px-[22px] sm:text-[13.5px]">Contact the store</a>
+
+      <!-- Mobile menu -->
+      <button type="button" id="mobile-menu-toggle" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink hover:bg-off-white md:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+        <%- icon('menu','h-5 w-5') %>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile navigation panel -->
+  <div id="mobile-menu" class="hidden border-t border-line bg-white md:hidden">
+    <nav class="shell flex flex-col py-3" aria-label="Mobile">
+      <a href="/products" class="border-b border-line/60 py-3 text-[14px] text-ink">Products</a>
+      <a href="/about" class="border-b border-line/60 py-3 text-[14px] text-ink">About us</a>
+      <a href="/contact" class="border-b border-line/60 py-3 text-[14px] text-ink">Contact</a>
+      <a href="/wishlist" class="border-b border-line/60 py-3 text-[14px] text-ink">Wishlist</a>
+      <a href="/track-order" class="border-b border-line/60 py-3 text-[14px] text-ink">Track an order</a>
+      <% if (user) { %>
+        <a href="<%= isAdmin ? '/admin' : '/account' %>" class="border-b border-line/60 py-3 text-[14px] text-ink"><%= isAdmin ? 'Admin dashboard' : 'My account' %></a>
+        <form method="post" action="/logout" class="pt-3">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <button type="submit" class="text-[14px] font-medium text-brand">Sign out</button>
+        </form>
+      <% } else { %>
+        <a href="/login" class="py-3 text-[14px] font-medium text-ink">Sign in</a>
+        <a href="/register" class="pb-3 text-[14px] font-medium text-brand">Create an account</a>
+      <% } %>
+    </nav>
+  </div>
+</header>

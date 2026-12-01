@@ -1,0 +1,15 @@
+<% if (flashes && flashes.length) { %>
+<div id="flash-stack" class="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4">
+  <% flashes.forEach(function (f) { %>
+    <div class="pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-card border px-4 py-3 shadow-lift <%= f.type === 'success' ? 'border-[#BFE3CE] bg-[#F1FAF4] text-ink' : f.type === 'error' ? 'border-[#F5C9CA] bg-[#FDF2F2] text-ink' : 'border-line bg-white text-ink' %>" role="status">
+      <span class="mt-0.5 shrink-0 <%= f.type === 'success' ? 'text-ok' : f.type === 'error' ? 'text-brand' : 'text-ink-soft' %>">
+        <%- icon(f.type === 'success' ? 'check-circle' : f.type === 'error' ? 'alert-circle' : 'info', 'h-4 w-4') %>
+      </span>
+      <p class="flex-1 text-[13px] leading-snug"><%= f.message %></p>
+      <button type="button" class="shrink-0 text-muted hover:text-ink" data-dismiss-flash aria-label="Dismiss">
+        <%- icon('x','h-3.5 w-3.5') %>
+      </button>
+    </div>
+  <% }); %>
+</div>
+<% } %>

@@ -1,0 +1,177 @@
+<section class="bg-white">
+  <div class="shell pb-4 pt-8 md:pt-10">
+    <nav class="text-[12px] text-muted" aria-label="Breadcrumb">
+      <a href="/" class="hover:text-ink">Home</a>
+      <span class="mx-1.5">/</span>
+      <% if (activeCategory) { %>
+        <a href="/products" class="hover:text-ink">Products</a>
+        <span class="mx-1.5">/</span>
+        <span class="text-ink"><%= activeCategory.name %></span>
+      <% } else { %>
+        <span class="text-ink">Products</span>
+      <% } %>
+    </nav>
+
+    <div class="mt-4 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div>
+        <p class="eyebrow">Everyday essentials</p>
+        <h1 class="mt-2.5 text-[30px] font-bold leading-[1.1] tracking-[-0.03em] text-brand sm:text-[36px] lg:text-[40px]">
+          <%= activeCategory ? activeCategory.name : 'Basic products, easy to find' %>
+        </h1>
+        <p class="mt-2 max-w-xl text-[13.5px] leading-relaxed text-muted">
+          <%= activeCategory ? activeCategory.description : 'Medicines, vitamins, personal care and everyday health essentials — priced in PKR, delivered locally.' %>
+        </p>
+      </div>
+
+      <form method="get" action="/products" class="flex w-full items-center gap-2 md:w-auto" role="search">
+        <label for="catalogue-search" class="sr-only">Search products</label>
+        <div class="relative flex-1 md:w-72">
+          <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"><%- icon('search','h-4 w-4') %></span>
+          <input id="catalogue-search" type="search" name="q" value="<%= filters.q || '' %>" data-live-search
+                 placeholder="Search medicines, brands…" class="field !pl-9" autocomplete="off" />
+          <div data-live-search-results class="absolute left-0 right-0 top-[calc(100%+6px)] z-30 hidden overflow-hidden rounded-card border border-line bg-white shadow-lift"></div>
+        </div>
+        <% if (filters.category) { %><input type="hidden" name="category" value="<%= filters.category %>" /><% } %>
+        <% if (filters.sort && filters.sort !== 'popular') { %><input type="hidden" name="sort" value="<%= filters.sort %>" /><% } %>
+        <button type="submit" class="btn-primary !px-4 !py-[11px]">Search</button>
+      </form>
+    </div>
+
+    <!-- Category chips -->
+    <div class="mt-6 flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+      <a href="/products<%= filters.sort && filters.sort !== 'popular' ? `?sort=${filters.sort}` : '' %>" class="chip shrink-0 <%= !filters.category ? 'chip-active' : '' %>">All products</a>
+      <% categories.forEach(function (c) { %>
+        <a href="/products?category=<%= c.slug %><%= filters.sort && filters.sort !== 'popular' ? `&sort=${filters.sort}` : '' %>"
+           class="chip shrink-0 <%= filters.category === c.slug ? 'chip-active' : '' %>">
+          <%- icon(c.icon,'h-3.5 w-3.5') %>
+          <%= c.name %>
+          <span class="text-[10.5px] opacity-60"><%= c.productCount %></span>
+        </a>
+      <% }); %>
+    </div>
+  </div>
+
+  <div class="shell grid grid-cols-1 gap-8 pb-14 pt-3 lg:grid-cols-[232px_1fr] lg:gap-10">
+    <!-- Filters -->
+    <aside class="lg:sticky lg:top-[92px] lg:self-start">
+      <form method="get" action="/products" data-filter-form class="card-flat p-5">
+        <div class="flex items-center justify-between">
+          <p class="text-[12px] font-semibold uppercase tracking-[0.1em] text-ink">Filters</p>
+          <a href="/products" class="text-[11.5px] font-medium text-brand hover:text-brand-strong">Reset</a>
+        </div>
+        <% if (filters.q) { %><input type="hidden" name="q" value="<%= filters.q %>" /><% } %>
+
+        <div class="mt-5 space-y-5">
+          <div>
+            <label for="f-category" class="field-label">Category</label>
+            <select id="f-category" name="category" class="field" data-auto-submit>
+              <option value="">All categories</option>
+              <% categories.forEach(function (c) { %>
+                <optgroup label="<%= c.name %>">
+                  <option value="<%= c.slug %>" <%= filters.category === c.slug ? 'selected' : '' %>><%= c.name %> (<%= c.productCount %>)</option>
+                  <% c.children.forEach(function (child) { %>
+                    <option value="<%= child.slug %>" <%= filters.category === child.slug ? 'selected' : '' %>><%= child.name %></option>
+                  <% }); %>
+                </optgroup>
+              <% }); %>
+            </select>
+          </div>
+
+          <div>
+            <label for="f-brand" class="field-label">Brand</label>
+            <select id="f-brand" name="brand" class="field" data-auto-submit>
+              <option value="">All brands</option>
+              <% brands.forEach(function (b) { %>
+                <option value="<%= b.slug %>" <%= filters.brand === b.slug ? 'selected' : '' %>><%= b.name %> (<%= b.productCount %>)</option>
+              <% }); %>
+            </select>
+          </div>
+
+          <div>
+            <p class="field-label">Price (PKR)</p>
+            <div class="flex items-center gap-2">
+              <input type="number" name="min" value="<%= filters.minPrice ?? '' %>" min="0" step="10" placeholder="<%= Math.floor(bounds.min) %>" class="field !py-2 text-[13px]" aria-label="Minimum price" />
+              <span class="text-muted">–</span>
+              <input type="number" name="max" value="<%= filters.maxPrice ?? '' %>" min="0" step="10" placeholder="<%= Math.ceil(bounds.max) %>" class="field !py-2 text-[13px]" aria-label="Maximum price" />
+            </div>
+          </div>
+
+          <div>
+            <p class="field-label">Availability</p>
+            <div class="space-y-1.5 text-[13px]">
+              <label class="flex items-center gap-2 text-ink"><input type="radio" name="availability" value="" <%= !filters.availability ? 'checked' : '' %> data-auto-submit class="accent-ink" /> All</label>
+              <label class="flex items-center gap-2 text-ink"><input type="radio" name="availability" value="in_stock" <%= filters.availability === 'in_stock' ? 'checked' : '' %> data-auto-submit class="accent-ink" /> In stock</label>
+              <label class="flex items-center gap-2 text-ink"><input type="radio" name="availability" value="out_of_stock" <%= filters.availability === 'out_of_stock' ? 'checked' : '' %> data-auto-submit class="accent-ink" /> Out of stock</label>
+            </div>
+          </div>
+
+          <div>
+            <p class="field-label">Prescription</p>
+            <div class="space-y-1.5 text-[13px]">
+              <label class="flex items-center gap-2 text-ink"><input type="radio" name="rx" value="" <%= !filters.prescription ? 'checked' : '' %> data-auto-submit class="accent-ink" /> Any</label>
+              <label class="flex items-center gap-2 text-ink"><input type="radio" name="rx" value="required" <%= filters.prescription === 'required' ? 'checked' : '' %> data-auto-submit class="accent-ink" /> Prescription only</label>
+              <label class="flex items-center gap-2 text-ink"><input type="radio" name="rx" value="not_required" <%= filters.prescription === 'not_required' ? 'checked' : '' %> data-auto-submit class="accent-ink" /> No prescription</label>
+            </div>
+          </div>
+
+          <div>
+            <label for="f-sort" class="field-label">Sort by</label>
+            <select id="f-sort" name="sort" class="field" data-auto-submit>
+              <option value="popular" <%= filters.sort === 'popular' ? 'selected' : '' %>>Most popular</option>
+              <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Recently added</option>
+              <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>>Price: low to high</option>
+              <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>>Price: high to low</option>
+              <option value="name" <%= filters.sort === 'name' ? 'selected' : '' %>>Name (A–Z)</option>
+            </select>
+          </div>
+
+          <% if (filters.onSale) { %><input type="hidden" name="sale" value="1" /><% } %>
+          <button type="submit" class="btn-primary btn-block !py-2.5 text-[12.5px]">Apply filters</button>
+        </div>
+      </form>
+    </aside>
+
+    <!-- Results -->
+    <div>
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+        <p class="text-[12.5px] text-muted"><%= resultLabel %><% if (filters.q) { %> for “<span class="text-ink"><%= filters.q %></span>”<% } %></p>
+        <p class="text-[12px] text-muted">Prices in PKR</p>
+      </div>
+
+      <% if (products.length === 0) { %>
+        <div class="mt-6 rounded-card border border-dashed border-line bg-off-white/60 px-6 py-14 text-center">
+          <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-muted"><%- icon('search','h-5 w-5') %></span>
+          <h2 class="mt-4 text-[17px] font-semibold text-ink">No products match these filters</h2>
+          <p class="mx-auto mt-1.5 max-w-sm text-[13.5px] text-muted">Try a different keyword, widen the price range, or reset the filters.</p>
+          <a href="/products" class="btn-outline mt-5 !py-2.5">Reset filters</a>
+        </div>
+      <% } else { %>
+        <div class="mt-4 grid gap-3 md:grid-cols-2 md:gap-x-4">
+          <% products.forEach(function (p) { %>
+            <%- include('../partials/product-row', { p: p }) %>
+          <% }); %>
+        </div>
+
+        <% if (pages > 1) { %>
+          <nav class="mt-8 flex items-center justify-center gap-1.5" aria-label="Pagination">
+            <% if (page > 1) { %>
+              <a href="<%= queryString({ page: page - 1 }) %>" class="btn-ghost !px-3 !py-2 text-[12.5px]">Previous</a>
+            <% } %>
+            <% for (let i = 1; i <= pages; i++) { %>
+              <% if (i === 1 || i === pages || Math.abs(i - page) <= 1) { %>
+                <a href="<%= queryString({ page: i }) %>" class="inline-flex h-9 min-w-9 items-center justify-center rounded-btn border px-2 text-[12.5px] font-medium <%= i === page ? 'border-ink bg-ink text-white' : 'border-line text-ink hover:border-ink/30' %>" <%= i === page ? 'aria-current="page"' : '' %>><%= i %></a>
+              <% } else if (Math.abs(i - page) === 2) { %>
+                <span class="px-1 text-muted">…</span>
+              <% } %>
+            <% } %>
+            <% if (page < pages) { %>
+              <a href="<%= queryString({ page: page + 1 }) %>" class="btn-ghost !px-3 !py-2 text-[12.5px]">Next</a>
+            <% } %>
+          </nav>
+        <% } %>
+      <% } %>
+
+      <p class="mt-8 text-[13px] text-muted">Prescription medicines require a valid prescription where applicable. Availability may vary.</p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,141 @@
+<section class="bg-white">
+  <div class="shell py-8 md:py-10" data-cart-root>
+    <nav class="text-[12px] text-muted" aria-label="Breadcrumb">
+      <a href="/" class="hover:text-ink">Home</a><span class="mx-1.5">/</span><span class="text-ink">Cart</span>
+    </nav>
+
+    <div class="mt-4 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="eyebrow">Your basket</p>
+        <h1 class="mt-2 text-[28px] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[34px]">Shopping cart</h1>
+      </div>
+      <a href="/products" class="inline-flex items-center gap-1.5 text-[13px] font-medium text-brand hover:text-brand-strong">
+        <%- icon('arrow-left','h-4 w-4') %> Continue shopping
+      </a>
+    </div>
+
+    <% if (cart.items.length === 0) { %>
+      <div class="mt-8 rounded-card border border-dashed border-line bg-off-white/60 px-6 py-16 text-center">
+        <span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white text-muted"><%- icon('shopping-cart','h-5 w-5') %></span>
+        <h2 class="mt-4 text-[18px] font-semibold text-ink">Your cart is empty</h2>
+        <p class="mx-auto mt-1.5 max-w-sm text-[13.5px] text-muted">Browse everyday essentials, vitamins and personal care — or call the store to check availability.</p>
+        <div class="mt-5 flex flex-wrap justify-center gap-2.5">
+          <a href="/products" class="btn-primary">Browse products</a>
+          <a href="tel:<%= store.phone %>" class="btn-outline">Call the store</a>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="mt-7 grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_360px] lg:gap-10">
+        <!-- Lines -->
+        <div>
+          <div class="hidden grid-cols-[1fr_120px_120px_40px] gap-3 border-b border-line pb-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-muted sm:grid">
+            <span>Product</span><span class="text-center">Quantity</span><span class="text-right">Total</span><span></span>
+          </div>
+
+          <ul class="divide-y divide-line">
+            <% cart.items.forEach(function (item) { %>
+              <li class="grid grid-cols-1 items-center gap-3 py-4 sm:grid-cols-[1fr_120px_120px_40px]">
+                <div class="flex min-w-0 items-center gap-3.5">
+                  <a href="/product/<%= item.slug %>" class="shrink-0 overflow-hidden rounded-[10px] border border-line bg-white">
+                    <img src="<%= item.image || '/assets/images/products/placeholder.svg' %>" alt="<%= item.name %>" class="h-14 w-14 object-contain" width="56" height="56" />
+                  </a>
+                  <div class="min-w-0">
+                    <a href="/product/<%= item.slug %>" class="block truncate text-[14.5px] font-semibold text-ink hover:text-brand"><%= item.name %></a>
+                    <p class="mt-0.5 text-[12px] text-muted"><%= formatPKR(item.price) %> each</p>
+                    <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                      <% if (item.requiresPrescription) { %><span class="pill pill-neutral"><%- icon('file-text','h-3 w-3') %> Rx</span><% } %>
+                      <% if (item.stock <= 0) { %><span class="pill pill-out">Out of Stock</span><% } else if (item.stock < item.quantity) { %><span class="pill pill-warn">Only <%= item.stock %> left</span><% } %>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 sm:justify-center">
+                  <div class="inline-flex items-center rounded-btn border border-line">
+                    <button type="button" data-qty-step="-1" data-product-id="<%= item.productId %>" class="h-9 w-9 text-ink hover:bg-off-white" aria-label="Decrease quantity of <%= item.name %>"><%- icon('minus','h-3.5 w-3.5 mx-auto') %></button>
+                    <input type="text" value="<%= item.quantity %>" data-qty-input="<%= item.productId %>" class="h-9 w-10 border-x border-line text-center text-[13px] font-medium text-ink focus:outline-none" readonly aria-label="Quantity of <%= item.name %>" />
+                    <button type="button" data-qty-step="1" data-product-id="<%= item.productId %>" class="h-9 w-9 text-ink hover:bg-off-white" aria-label="Increase quantity of <%= item.name %>"><%- icon('plus','h-3.5 w-3.5 mx-auto') %></button>
+                  </div>
+                  <p class="text-[14px] font-semibold text-ink sm:hidden"><%= formatPKR(item.lineTotal) %></p>
+                </div>
+
+                <p class="hidden text-right text-[14px] font-semibold text-ink sm:block"><%= formatPKR(item.lineTotal) %></p>
+
+                <form method="post" action="/cart/remove" class="justify-self-end sm:justify-self-center">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <input type="hidden" name="productId" value="<%= item.productId %>" />
+                  <button type="submit" class="inline-flex h-9 w-9 items-center justify-center rounded-btn text-muted hover:bg-[#FDF2F2] hover:text-brand" aria-label="Remove <%= item.name %>">
+                    <%- icon('trash-2','h-4 w-4') %>
+                  </button>
+                </form>
+              </li>
+            <% }); %>
+          </ul>
+
+          <% if (cart.requiresPrescription) { %>
+            <div class="mt-5 flex gap-3 rounded-card border border-[#F0D9A8] bg-[#FDF8EC] px-4 py-3.5">
+              <span class="mt-0.5 shrink-0 text-warn"><%- icon('alert-triangle','h-4 w-4') %></span>
+              <p class="text-[12.5px] leading-relaxed text-ink">
+                <span class="font-semibold">Your cart contains prescription-only medicines.</span>
+                You will need to upload a prescription at checkout. Our pharmacist reviews every prescription before confirming the order.
+              </p>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Summary -->
+        <aside class="card p-5 lg:sticky lg:top-[92px]">
+          <h2 class="text-[15px] font-semibold text-ink">Order summary</h2>
+
+          <dl class="mt-4 space-y-2.5 text-[13.5px]">
+            <div class="flex items-center justify-between"><dt class="text-muted">Subtotal (<%= cart.itemCount %> items)</dt><dd class="font-medium text-ink"><%= formatPKR(cart.subtotal) %></dd></div>
+            <% if (cart.discountTotal > 0) { %>
+              <div class="flex items-center justify-between text-ok"><dt>Discount<% if (cart.couponCode) { %> (<%= cart.couponCode %>)<% } %></dt><dd class="font-medium">− <%= formatPKR(cart.discountTotal) %></dd></div>
+            <% } %>
+            <div class="flex items-center justify-between">
+              <dt class="text-muted">Delivery</dt>
+              <dd class="font-medium text-ink"><%= cart.deliveryFee === 0 ? 'Free' : formatPKR(cart.deliveryFee) %></dd>
+            </div>
+            <div class="flex items-center justify-between border-t border-line pt-3 text-[15px]">
+              <dt class="font-semibold text-ink">Total payable</dt>
+              <dd class="font-bold text-brand"><%= formatPKR(cart.total) %></dd>
+            </div>
+          </dl>
+
+          <% if (cart.deliveryFee > 0) { %>
+            <p class="mt-2 text-[11.5px] text-muted">Add <%= formatPKR(Math.max(0, cart.freeDeliveryThreshold - cart.subtotal)) %> more for free delivery.</p>
+          <% } else { %>
+            <p class="mt-2 text-[11.5px] text-ok">Free local delivery applied.</p>
+          <% } %>
+
+          <!-- Coupon -->
+          <div class="mt-5 border-t border-line pt-4">
+            <p class="text-[12px] font-semibold text-ink">Promotional code</p>
+            <% if (cart.couponCode) { %>
+              <div class="mt-2 flex items-center justify-between rounded-btn border border-[#BFE3CE] bg-[#F1FAF4] px-3 py-2">
+                <span class="text-[12.5px] font-semibold text-ink"><%= cart.couponCode %></span>
+                <form method="post" action="/cart/coupon/remove">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button type="submit" class="text-[11.5px] font-medium text-brand hover:underline">Remove</button>
+                </form>
+              </div>
+            <% } else { %>
+              <form method="post" action="/cart/coupon" class="mt-2 flex gap-2">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="text" name="code" placeholder="e.g. SHAHEEN10" maxlength="40" class="field !py-2 text-[12.5px] uppercase" aria-label="Promotional code" />
+                <button type="submit" class="btn-ghost !px-3 !py-2 text-[12.5px]">Apply</button>
+              </form>
+            <% } %>
+          </div>
+
+          <a href="/checkout" class="btn-primary btn-block mt-5 h-[46px]">Proceed to checkout</a>
+          <a href="/cart" class="mt-2.5 block text-center text-[12px] text-muted hover:text-ink">Refresh cart</a>
+
+          <ul class="mt-4 space-y-1.5 border-t border-line pt-4 text-[11.5px] text-muted">
+            <li class="flex items-center gap-1.5"><%- icon('shield-check','h-3.5 w-3.5 text-green-label') %> Prices and stock verified on the server</li>
+            <li class="flex items-center gap-1.5"><%- icon('banknote','h-3.5 w-3.5 text-green-label') %> Cash on delivery available</li>
+          </ul>
+        </aside>
+      </div>
+    <% } %>
+  </div>
+</section>

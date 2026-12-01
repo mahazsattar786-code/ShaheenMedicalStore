@@ -1,0 +1,117 @@
+<div class="space-y-5">
+  <!-- KPI tiles -->
+  <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <%- include('../partials/admin-stats', { label: 'Total sales', value: formatPKR(stats.totalSales), hint: `${formatPKR(stats.monthSales)} in the last 30 days`, tone: 'brand' }) %>
+    <%- include('../partials/admin-stats', { label: 'Orders', value: stats.totalOrders, hint: `${stats.pendingOrders} awaiting action` }) %>
+    <%- include('../partials/admin-stats', { label: 'Customers', value: stats.totalCustomers, hint: `${stats.todayOrders} orders today` }) %>
+    <%- include('../partials/admin-stats', { label: 'Products', value: stats.totalProducts, hint: `${stats.outOfStock} out of stock`, tone: stats.outOfStock > 0 ? 'warn' : undefined }) %>
+  </div>
+
+  <div class="grid grid-cols-1 gap-5 xl:grid-cols-[1.6fr_1fr]">
+    <!-- Sales chart -->
+    <section class="card-flat p-5">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 class="text-[14px] font-semibold text-ink">Sales — last 14 days</h2>
+          <p class="mt-0.5 text-[11.5px] text-muted">Excludes cancelled orders</p>
+        </div>
+        <div class="text-right">
+          <p class="text-[18px] font-semibold text-ink"><%= formatPKR(stats.weekSales) %></p>
+          <p class="text-[11px] text-muted">last 7 days</p>
+        </div>
+      </div>
+      <div class="mt-5 flex h-[150px] items-end gap-[6px]">
+        <% series.forEach(function (s) { const h = Math.max(3, Math.round((Number(s.sales) / maxSale) * 140)); %>
+          <div class="group relative flex flex-1 flex-col items-center justify-end">
+            <div class="absolute -top-7 hidden whitespace-nowrap rounded bg-ink px-1.5 py-1 text-[10px] font-medium text-white group-hover:block">
+              <%= formatPKR(s.sales) %>
+            </div>
+            <div class="w-full rounded-t-[3px] <%= Number(s.sales) > 0 ? 'bg-ink' : 'bg-line' %> transition-colors group-hover:bg-brand" style="height: <%= h %>px"></div>
+            <span class="mt-1.5 text-[8.5px] text-muted"><%= String(s.day).slice(8) %></span>
+          </div>
+        <% }); %>
+      </div>
+    </section>
+
+    <!-- Action queue -->
+    <section class="card-flat p-5">
+      <h2 class="text-[14px] font-semibold text-ink">Needs attention</h2>
+      <div class="mt-3 space-y-2">
+        <a href="/admin/prescriptions?status=pending" class="flex items-center justify-between rounded-btn border border-line px-3.5 py-3 hover:border-ink/25">
+          <span class="flex items-center gap-2 text-[12.5px] text-ink"><%- icon('clipboard-list','h-4 w-4 text-warn') %> Prescriptions to review</span>
+          <span class="rounded-full bg-[#FDF1DE] px-2 py-0.5 text-[11px] font-bold text-warn"><%= stats.pendingPrescriptions %></span>
+        </a>
+        <a href="/admin/orders?status=pending" class="flex items-center justify-between rounded-btn border border-line px-3.5 py-3 hover:border-ink/25">
+          <span class="flex items-center gap-2 text-[12.5px] text-ink"><%- icon('shopping-bag','h-4 w-4 text-ink-soft') %> New orders</span>
+          <span class="rounded-full bg-off-white px-2 py-0.5 text-[11px] font-bold text-ink"><%= stats.pendingOrders %></span>
+        </a>
+        <a href="/admin/inventory" class="flex items-center justify-between rounded-btn border border-line px-3.5 py-3 hover:border-ink/25">
+          <span class="flex items-center gap-2 text-[12.5px] text-ink"><%- icon('boxes','h-4 w-4 text-brand') %> Low stock products</span>
+          <span class="rounded-full bg-[#FBEAEA] px-2 py-0.5 text-[11px] font-bold text-brand"><%= stats.lowStock + stats.outOfStock %></span>
+        </a>
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-4 text-center">
+        <div><p class="text-[16px] font-semibold text-ink"><%= formatPKR(stats.todaySales) %></p><p class="text-[10.5px] uppercase tracking-wide text-muted">Today</p></div>
+        <div><p class="text-[16px] font-semibold text-ink"><%= formatPKR(stats.avgOrderValue) %></p><p class="text-[10.5px] uppercase tracking-wide text-muted">Avg. order</p></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid grid-cols-1 gap-5 xl:grid-cols-[1.6fr_1fr]">
+    <!-- Recent orders -->
+    <section class="card-flat overflow-hidden">
+      <div class="flex items-center justify-between border-b border-line px-5 py-3.5">
+        <h2 class="text-[14px] font-semibold text-ink">Recent orders</h2>
+        <a href="/admin/orders" class="text-[12px] font-medium text-brand hover:text-brand-strong">View all</a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="table-base">
+          <thead><tr><th class="px-5">Order</th><th>Customer</th><th>Status</th><th class="px-5 text-right">Total</th></tr></thead>
+          <tbody>
+            <% recent.forEach(function (o) { %>
+              <tr>
+                <td class="px-5"><a href="/admin/orders/<%= o.id %>" class="font-medium text-ink hover:text-brand"><%= o.order_number %></a></td>
+                <td><%= o.customer_name %><span class="block text-[11px] text-muted"><%= o.customer_phone %></span></td>
+                <td><span class="pill <%= o.status === 'delivered' ? 'pill-ok' : o.status === 'cancelled' ? 'pill-out' : o.status === 'prescription_review' ? 'pill-warn' : 'pill-neutral' %>"><%= labels[o.status] %></span></td>
+                <td class="px-5 text-right font-semibold"><%= formatPKR(o.total) %></td>
+              </tr>
+            <% }); %>
+            <% if (!recent.length) { %><tr><td colspan="4" class="px-5 py-8 text-center text-muted">No orders yet.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Top products + low stock -->
+    <div class="space-y-5">
+      <section class="card-flat p-5">
+        <h2 class="text-[14px] font-semibold text-ink">Best sellers</h2>
+        <ul class="mt-3 space-y-2">
+          <% top.forEach(function (t, i) { %>
+            <li class="flex items-center gap-2.5">
+              <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-off-white text-[10.5px] font-bold text-ink-soft"><%= i + 1 %></span>
+              <a href="/product/<%= t.slug %>" class="min-w-0 flex-1 truncate text-[12.5px] text-ink hover:text-brand"><%= t.name %></a>
+              <span class="text-[11px] text-muted"><%= t.qty %> sold</span>
+            </li>
+          <% }); %>
+        </ul>
+      </section>
+
+      <section class="card-flat p-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[14px] font-semibold text-ink">Low stock</h2>
+          <a href="/admin/inventory" class="text-[12px] font-medium text-brand hover:text-brand-strong">Manage</a>
+        </div>
+        <ul class="mt-3 space-y-2">
+          <% lowStock.forEach(function (p) { %>
+            <li class="flex items-center justify-between gap-2">
+              <a href="/admin/products/<%= p.id %>/edit" class="min-w-0 flex-1 truncate text-[12.5px] text-ink hover:text-brand"><%= p.name %></a>
+              <span class="pill <%= p.stock_quantity === 0 ? 'pill-out' : 'pill-warn' %>"><%= p.stock_quantity %> left</span>
+            </li>
+          <% }); %>
+          <% if (!lowStock.length) { %><li class="text-[12px] text-muted">All products are above their threshold.</li><% } %>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>

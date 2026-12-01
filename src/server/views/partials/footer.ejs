@@ -1,0 +1,25 @@
+<footer class="mt-auto bg-footer text-white">
+  <div class="shell flex flex-col gap-8 py-10 md:flex-row md:items-start md:justify-between md:py-12">
+    <div class="max-w-md">
+      <p class="text-[19px] font-medium tracking-[-0.01em] text-white/95"><%= storeName %></p>
+      <p class="mt-4 text-[13px] leading-relaxed text-footer-muted">Everyday care, close to home.</p>
+      <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] text-footer-muted">
+        <a href="<%= config.whatsappLink %>" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:text-white">
+          <%- icon('message-circle','h-3.5 w-3.5') %> WhatsApp
+        </a>
+        <a href="tel:<%= store.phone %>" class="inline-flex items-center gap-1.5 hover:text-white">
+          <%- icon('phone','h-3.5 w-3.5') %> <%= store.phone %>
+        </a>
+        <a href="/contact" class="hover:text-white">Visit the store</a>
+      </div>
+    </div>
+
+    <div class="md:max-w-sm md:text-right">
+      <p class="text-[12.5px] leading-relaxed text-footer-muted">
+        For medical advice, consult a qualified healthcare professional.<br class="hidden sm:block" />
+        This website is for store information, not emergency care.
+      </p>
+      <p class="mt-5 text-[11.5px] text-footer-muted/80">© <%= config.year %> <%= storeName %>. All rights reserved.</p>
+    </div>
+  </div>
+</footer>

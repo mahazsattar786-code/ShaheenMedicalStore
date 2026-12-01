@@ -1,0 +1,169 @@
+<section class="bg-off-white">
+  <div class="shell py-8 md:py-10">
+    <nav class="text-[12px] text-muted" aria-label="Breadcrumb">
+      <a href="/" class="hover:text-ink">Home</a><span class="mx-1.5">/</span>
+      <a href="/cart" class="hover:text-ink">Cart</a><span class="mx-1.5">/</span><span class="text-ink">Checkout</span>
+    </nav>
+
+    <div class="mt-4">
+      <p class="eyebrow">Almost there</p>
+      <h1 class="mt-2 text-[28px] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[34px]">Checkout</h1>
+      <p class="mt-1.5 text-[13.5px] text-muted">Delivery details and payment. Cash on delivery is available now; online payments are coming.</p>
+    </div>
+
+    <% if (error) { %>
+      <div class="mt-5 flex items-start gap-3 rounded-card border border-[#F5C9CA] bg-[#FDF2F2] px-4 py-3">
+        <span class="mt-0.5 text-brand"><%- icon('alert-circle','h-4 w-4') %></span>
+        <p class="text-[13px] text-ink"><%= error %></p>
+      </div>
+    <% } %>
+
+    <form method="post" action="/checkout" enctype="multipart/form-data" class="mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_370px] lg:gap-10" data-checkout-form data-requires-prescription="<%= cart.requiresPrescription %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+      <div class="space-y-4">
+        <!-- Contact -->
+        <section class="card-flat p-5 sm:p-6">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-mint text-[11px] font-bold text-ink">1</span>
+            <h2 class="text-[15px] font-semibold text-ink">Contact details</h2>
+          </div>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="customerName" class="field-label">Full name <span class="text-brand">*</span></label>
+              <input id="customerName" name="customerName" required maxlength="120" class="field" autocomplete="name"
+                     value="<%= values.customerName || (profile ? profile.full_name : '') %>" />
+            </div>
+            <div>
+              <label for="customerPhone" class="field-label">Phone number <span class="text-brand">*</span></label>
+              <input id="customerPhone" name="customerPhone" required inputmode="tel" class="field" autocomplete="tel"
+                     placeholder="03001234567" value="<%= values.customerPhone || (profile ? (profile.phone || '') : '') %>" />
+              <p class="field-hint">We call this number if there is any question about your order.</p>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="customerEmail" class="field-label">Email <span class="text-muted">(optional)</span></label>
+              <input id="customerEmail" name="customerEmail" type="email" class="field" autocomplete="email"
+                     value="<%= values.customerEmail || (profile ? profile.email : '') %>" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Address -->
+        <section class="card-flat p-5 sm:p-6">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-mint text-[11px] font-bold text-ink">2</span>
+            <h2 class="text-[15px] font-semibold text-ink">Delivery address</h2>
+          </div>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label for="line1" class="field-label">Complete address <span class="text-brand">*</span></label>
+              <input id="line1" name="line1" required maxlength="200" class="field" autocomplete="address-line1" placeholder="House / street / mohalla" value="<%= values.line1 || '' %>" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="line2" class="field-label">Landmark <span class="text-muted">(optional)</span></label>
+              <input id="line2" name="line2" maxlength="200" class="field" autocomplete="address-line2" placeholder="Near the mosque, opposite the school…" value="<%= values.line2 || '' %>" />
+            </div>
+            <div>
+              <label for="city" class="field-label">City <span class="text-brand">*</span></label>
+              <input id="city" name="city" required maxlength="80" class="field" autocomplete="address-level2" value="<%= values.city || 'Shinkiari' %>" />
+            </div>
+            <div>
+              <label for="postalCode" class="field-label">Postal code <span class="text-muted">(optional)</span></label>
+              <input id="postalCode" name="postalCode" maxlength="20" class="field" autocomplete="postal-code" value="<%= values.postalCode || '' %>" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="notes" class="field-label">Order notes <span class="text-muted">(optional)</span></label>
+              <textarea id="notes" name="notes" rows="2" maxlength="500" class="field resize-none" placeholder="Delivery instructions or anything we should know"><%= values.notes || '' %></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- Prescription -->
+        <section class="card-flat p-5 sm:p-6 <%= cart.requiresPrescription ? '!border-[#F0D9A8] bg-[#FFFDF7]' : '' %>">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-mint text-[11px] font-bold text-ink">3</span>
+            <h2 class="text-[15px] font-semibold text-ink">Prescription <% if (cart.requiresPrescription) { %><span class="text-brand">*</span><% } %></h2>
+          </div>
+          <% if (cart.requiresPrescription) { %>
+            <p class="mt-2 text-[12.5px] leading-relaxed text-ink-soft">
+              Your cart includes prescription-only medicines. Upload a clear photo or PDF of your prescription (JPG, PNG, WEBP or PDF, up to 5 MB each). It is reviewed by our pharmacist — never approved automatically.
+            </p>
+          <% } else { %>
+            <p class="mt-2 text-[12.5px] leading-relaxed text-muted">
+              Optional. Attach a prescription if you have one — useful for reference on any order.
+            </p>
+          <% } %>
+          <label for="prescriptions" class="mt-3 flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-card border border-dashed border-line bg-white px-4 py-6 text-center hover:border-ink/30">
+            <span class="text-muted"><%- icon('upload','h-5 w-5') %></span>
+            <span class="text-[12.5px] font-medium text-ink">Choose files</span>
+            <span class="text-[11px] text-muted">Up to 4 files · 5 MB each</span>
+            <input id="prescriptions" name="prescriptions" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" class="sr-only" />
+          </label>
+          <ul data-file-list class="mt-2.5 space-y-1"></ul>
+        </section>
+
+        <!-- Payment -->
+        <section class="card-flat p-5 sm:p-6">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-mint text-[11px] font-bold text-ink">4</span>
+            <h2 class="text-[15px] font-semibold text-ink">Payment method</h2>
+          </div>
+          <div class="mt-4 grid gap-2.5 sm:grid-cols-2">
+            <label data-payment-card="cod" class="flex cursor-pointer items-start gap-3 rounded-card border border-ink bg-mint/40 px-4 py-3.5">
+              <input type="radio" name="paymentMethod" value="cod" checked class="mt-0.5 accent-ink" />
+              <span>
+                <span class="block text-[13.5px] font-semibold text-ink">Cash on Delivery</span>
+                <span class="mt-0.5 block text-[11.5px] text-muted">Pay the rider when the order arrives.</span>
+              </span>
+            </label>
+            <label data-payment-card="easypaisa" class="flex cursor-pointer items-start gap-3 rounded-card border border-line px-4 py-3.5">
+              <input type="radio" name="paymentMethod" value="easypaisa" class="mt-0.5 accent-ink" />
+              <span>
+                <span class="block text-[13.5px] font-semibold text-ink">Easypaisa / JazzCash</span>
+                <span class="mt-0.5 block text-[11.5px] text-muted">Store confirms payment by phone before dispatch.</span>
+              </span>
+            </label>
+          </div>
+          <p data-online-note class="mt-3 hidden rounded-btn bg-off-white px-3 py-2 text-[11.5px] text-ink-soft">
+            Online payment confirmation is handled manually by the store for now. Card payment support is planned.
+          </p>
+        </section>
+      </div>
+
+      <!-- Summary -->
+      <aside class="card p-5 lg:sticky lg:top-[92px]">
+        <h2 class="text-[15px] font-semibold text-ink">Your order</h2>
+        <ul class="mt-3 max-h-[260px] space-y-2.5 overflow-y-auto pr-1">
+          <% cart.items.forEach(function (item) { %>
+            <li class="flex items-center gap-3">
+              <span class="relative shrink-0">
+                <img src="<%= item.image || '/assets/images/products/placeholder.svg' %>" alt="" class="h-11 w-11 rounded-[8px] border border-line bg-white object-contain" />
+                <span class="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-ink px-1 text-[10px] font-semibold text-white"><%= item.quantity %></span>
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-[12.5px] font-medium text-ink"><%= item.name %></span>
+                <span class="block text-[11px] text-muted"><%= formatPKR(item.price) %> each</span>
+              </span>
+              <span class="text-[12.5px] font-semibold text-ink"><%= formatPKR(item.lineTotal) %></span>
+            </li>
+          <% }); %>
+        </ul>
+
+        <dl class="mt-4 space-y-2 border-t border-line pt-3.5 text-[13px]">
+          <div class="flex justify-between"><dt class="text-muted">Subtotal</dt><dd class="font-medium text-ink"><%= formatPKR(cart.subtotal) %></dd></div>
+          <% if (cart.discountTotal > 0) { %>
+            <div class="flex justify-between text-ok"><dt>Discount<% if (cart.couponCode) { %> (<%= cart.couponCode %>)<% } %></dt><dd class="font-medium">− <%= formatPKR(cart.discountTotal) %></dd></div>
+          <% } %>
+          <div class="flex justify-between"><dt class="text-muted">Delivery</dt><dd class="font-medium text-ink"><%= cart.deliveryFee === 0 ? 'Free' : formatPKR(cart.deliveryFee) %></dd></div>
+          <div class="flex justify-between border-t border-line pt-2.5 text-[15px]"><dt class="font-semibold text-ink">Total</dt><dd class="font-bold text-brand"><%= formatPKR(cart.total) %></dd></div>
+        </dl>
+
+        <button type="submit" class="btn-primary btn-block mt-5 h-[46px]">Place order</button>
+        <p class="mt-3 text-[11px] leading-relaxed text-muted">
+          By placing this order you confirm the details above are correct. Prescription items are dispatched only after pharmacist review.
+        </p>
+        <a href="/cart" class="mt-2 block text-center text-[12px] text-muted hover:text-ink">Back to cart</a>
+      </aside>
+    </form>
+  </div>
+</section>
