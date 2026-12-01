@@ -1,5 +1,4 @@
 import path from 'node:path';
-import fs from 'node:fs';
 import express, { type Express } from 'express';
 import session from 'express-session';
 import cookieParser from 'cookie-parser';
@@ -79,15 +78,6 @@ export function createApp(): Express {
     }),
   );
   app.use('/favicon.ico', express.static(path.join(env.paths.public, 'assets/images/favicon.svg')));
-
-  // QA-only: the screenshot tool writes a temporary sheet into public/.
-  if (!env.isProduction) {
-    app.get('/__packshots.html', (_req, res) => {
-      const file = path.join(env.paths.public, '__packshots.html');
-      if (!fs.existsSync(file)) return res.status(404).end();
-      res.sendFile(file);
-    });
-  }
 
   // Global helpers + CSRF
   app.use(csrfProtection);
